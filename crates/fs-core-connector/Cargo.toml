@@ -1,0 +1,23 @@
+[package]
+name = "fs-core-connector"
+description = "The connector of the core: it carries a call between two processes over a Unix socket in strict frames, tells the client the id of its connection, measures the peer once, and hands a handler a call only after the door client verified its stamp"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-core-connector"
+publish = ["freesynergy"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+# `PeerFacts`, `ConnectionId`.
+fs-kernel-types = { version = "0.2.7", registry = "freesynergy" }
+# `peer_facts` and `same_user`: the peer is measured once, there.
+fs-core-os = { version = "0.1.0", path = "../fs-core-os" }
+
+[target.'cfg(unix)'.dependencies]
+# The random 128-bit id of a connection.
+rustix = { version = "1", default-features = false, features = ["rand", "std"] }

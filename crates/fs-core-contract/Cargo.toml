@@ -1,0 +1,19 @@
+[package]
+name = "fs-core-contract"
+description = "FreeSynergy core contract: the eight module words, the records answer, the door stamp and the instance socket as Cap'n Proto schemas with committed generated Rust"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-core-connector"
+readme = "README.md"
+publish = ["freesynergy"]
+include = ["src/**", "schema/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
+
+[dependencies]
+capnp = "0.27"
+fs-kernel-types = { version = "0.2.7", registry = "freesynergy" }
+
+[lints.rust]
+unsafe_code = "forbid"

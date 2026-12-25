@@ -1,0 +1,9 @@
+# The config of the test fixture: one schema, the basic types imported.
+schema_dir = "schema"
+output_dir = "src"
+schemas = ["demo"]
+
+[[import]]
+name = "types"
+file_id = "0x916f_ad50_f1c1_4440"
+crate = "fs_kernel_types"

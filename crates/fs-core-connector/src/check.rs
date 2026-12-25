@@ -1,0 +1,44 @@
+//! The seam between the connector and whoever checks a stamp: the connector carries the bytes and knows nothing of the door.
+//!
+//! Pattern: Strategy (the stamp check is a port; the door client implements it) and Guard (the handler gets only the checker's own
+//! `Verified` type, which the connector cannot make). Deviation: none.
+
+use std::fmt::Debug;
+
+use fs_kernel_types::{ConnectionId, PeerFacts};
+
+/// A stamp as it came on the wire: the canonical bytes and the 64 signature bytes over them. The connector does not read it.
+#[derive(Clone, Debug)]
+pub struct Signed {
+    /// The canonical stamp bytes.
+    pub bytes: Vec<u8>,
+    /// The signature bytes.
+    pub signature: [u8; 64],
+}
+
+/// What THIS host knows about a connection from its OWN socket: never taken from a message.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ConnectionFacts {
+    /// The random 128-bit id the host made at accept.
+    pub connection: ConnectionId,
+    /// What the kernel measured on the socket.
+    pub peer: PeerFacts,
+}
+
+/// Checks the stamp of ONE message of ONE connection.
+pub trait Checker {
+    /// What a call becomes when its stamp held. Only the checker can make one; a handler asks for nothing else.
+    type Verified;
+    /// Why a stamp was not accepted: for the host's audit only, never sent to the caller.
+    type Reason: Debug;
+
+    /// Checks the stamp against the facts of the connection.
+    ///
+    /// # Errors
+    /// The reason, for the audit.
+    fn check(
+        &self,
+        facts: &ConnectionFacts,
+        signed: Option<&Signed>,
+    ) -> Result<Self::Verified, Self::Reason>;
+}

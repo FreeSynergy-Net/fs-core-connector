@@ -1,0 +1,20 @@
+[package]
+name = "fs-core-os"
+description = "The few OS facts layer 0 needs: the boot id and boot-time counter, the facts of the peer on a Unix socket (read once), the same-user rule, and the check of a private folder (the socket folder)"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-core-connector"
+readme = "README.md"
+publish = ["freesynergy"]
+
+[dependencies]
+fs-kernel-types = { version = "0.2.7", registry = "freesynergy" }
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1", features = ["fs", "net", "param", "process", "time"] }
+
+[dev-dependencies]
+tempfile = "3"
