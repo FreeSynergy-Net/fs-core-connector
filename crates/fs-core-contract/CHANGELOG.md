@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+Changed (breaking): `command_answer` (`CommandAnswer`, `Refusal`, `RefusalCode`, `encode_answer`, `decode_answer`, `fs-command-answer/1`) is deleted here: it is in `fs-core-command` and every user imports it from there, no re-export. Its bytes changed once (never released): the output is a generic `AnswerValue` (tag 2: basic type number, then the text as a field). `WindowState` stays as a local type in the crate root with `TryFrom` to and from `AnswerValue`; `DoorCode` stays in `names`, wraps `CodeWord` and converts both ways.
+
 Changed (breaking): `FormatName` and `AnswerError` are no longer here: they are in `fs-core-command` and every user imports them from there, no re-export. `command_answer` (`CommandAnswer`, `Refusal`, `RefusalCode`, `WindowState`, `encode_answer`, `decode_answer`) and `DoorCode` stay for now. The bytes of `fs-command-answer/1` and every error text are unchanged.
 
 Changed (breaking): the answer of a call has its own error `AnswerError` (`BadName`, `DetailTooLong`, `UnknownTag`, `BadPresence`, `Read(CommandError)`) and reads its fields with the public `FieldReader` and `write_field` of `fs-core-command`; the small copy of the reader is deleted. `encode_answer`, `decode_answer`, `RefusalCode::parse`, `FormatName::parse` and `DoorCode::parse` return `AnswerError` (breaking). The bytes of `fs-command-answer/1` are unchanged.

@@ -1,21 +1,16 @@
 //! The code a door refuses with.
 //!
-//! Pattern: Value Object - checked once, then read as written. A kebab word ([`check_kebab`]); it refuses with
-//! `fs_core_command::AnswerError::BadName`.
+//! Pattern: Value Object - checked once, then read as written. It holds a [`CodeWord`] of `fs-core-command` (the one rule:
+//! a kebab word that is neither `word-unknown` nor ends in `-syntax`) and converts to and from it at this edge, so the
+//! answer of a call names no door type.
 
 use std::fmt;
 
-use fs_core_command::AnswerError;
-use fs_core_value::check_kebab;
+use fs_core_command::{AnswerError, CodeWord};
 
-fn check(text: &str) -> Result<(), AnswerError> {
-    check_kebab(text).map_err(|_| AnswerError::BadName)
-}
-
-/// The code a door refuses with: a kebab word that is neither `word-unknown` nor ends in `-syntax`, so a code read back is
-/// never taken for another kind of refusal.
+/// The code a door refuses with.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub struct DoorCode(String);
+pub struct DoorCode(CodeWord);
 
 impl DoorCode {
     /// The door code `text`.
@@ -23,22 +18,30 @@ impl DoorCode {
     /// # Errors
     /// [`AnswerError::BadName`] when `text` is not a kebab word, is `word-unknown` or ends in `-syntax`.
     pub fn parse(text: &str) -> Result<Self, AnswerError> {
-        if text == "word-unknown" || text.ends_with("-syntax") {
-            return Err(AnswerError::BadName);
-        }
-        check(text)?;
-        Ok(Self(text.to_owned()))
+        CodeWord::parse(text).map(Self)
     }
 
     /// The code as text.
     #[must_use]
     pub fn as_str(&self) -> &str {
-        &self.0
+        self.0.as_str()
+    }
+}
+
+impl From<DoorCode> for CodeWord {
+    fn from(code: DoorCode) -> Self {
+        code.0
+    }
+}
+
+impl From<CodeWord> for DoorCode {
+    fn from(word: CodeWord) -> Self {
+        Self(word)
     }
 }
 
 impl fmt::Display for DoorCode {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
+        self.0.fmt(f)
     }
 }

@@ -61,8 +61,7 @@ which win where this text differs.
 
 ## The answer of a call
 
-`command_answer` holds `CommandAnswer` (record id, object id, window state, refusal) with its own canonical bytes `fs-command-answer/1`;
-the window states are a draft. A refusal code reads `<format>-syntax`, `word-unknown` or the door's own code (`FormatName` is in `fs-core-command`, `DoorCode` in `names`).
+The answer of a call (`CommandAnswer`, `Refusal`, `RefusalCode`, the bytes `fs-command-answer/1`) is in `fs-core-command` and names no part type: its output is a generic `AnswerValue` and a door refuses with a `CodeWord`. Here stay the two part types that convert at their own edge: `WindowState` (`TryFrom` to and from `AnswerValue`: the basic type `choice` with the text `opened`, `raised`, `closed` or `reused`) and `DoorCode` in `names` (`From` to and from `CodeWord`).
 The command itself (`Command`, `Target`, `FrontendName`, `ParamName`, `WorkflowName` and the bytes `fs-command/1`) is in `fs-core-command`; import it from there. The answer reads its fields with the `FieldReader` of that crate and refuses with the `AnswerError` of that crate, which carries the shared field reasons of `CommandError` whole (`AnswerError::Read`).
 
 ## Deliberately absent
