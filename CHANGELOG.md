@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
 - Answer error (AI-written, Claude Sonnet 5.5; breaking): the answer of a call has its own error `AnswerError` (`BadName`, `DetailTooLong`, `UnknownTag`, `BadPresence`, `Read(CommandError)`) and reads its fields with the public `FieldReader` and `write_field` of `fs-core-command`; the small copy of the reader is deleted. `encode_answer`, `decode_answer`, `RefusalCode::parse`, `FormatName::parse` and `DoorCode::parse` return `AnswerError` (breaking). The bytes of `fs-command-answer/1` are unchanged.
 - Command moves out (AI-written, Claude Sonnet 5.5; breaking, replaced in one wave): the command (`Command`, `Mode`, `Target`, `FrontendName`, `ParamName`, `WorkflowName`, `encode`, `decode`, `CommandError` and the bytes `fs-command/1`) is now `fs-core-command`; `fs-core-contract` deleted its copies and imports from there, no re-export. The answer of a call stays here as `command_answer` (with `FormatName`, `DoorCode`). The canonical bytes are unchanged.

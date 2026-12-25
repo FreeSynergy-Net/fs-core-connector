@@ -56,8 +56,8 @@ A module refuses a caller that still sends an old option, and never ignores it s
 ## The stamp bytes
 
 `canonical` holds the one encoder and decoder of the signed bytes `fs-door-stamp/1` of a `Stamp` (version
-byte, then length-prefixed fields, strict decode; one tick is one millisecond). Signing and verifying stay in the door. The stamp form follows the ruling on the door stamp (S1-S9),
-which wins where this text differs.
+byte, then length-prefixed fields, strict decode; one tick is one millisecond). Signing and verifying stay in the door. The bytes of `fs-door-stamp/1` are fixed by the golden vectors of this crate,
+which win where this text differs.
 
 ## The answer of a call
 
