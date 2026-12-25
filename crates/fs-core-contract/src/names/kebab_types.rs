@@ -1,4 +1,4 @@
-//! The names that are plain kebab words only the contract needs: profile, host and seat kind.
+//! The names that are plain kebab words only the contract needs: host and seat kind.
 //!
 //! Pattern: Value Object - checked once, then read as written. Each is its own type, so a module can never be passed where a
 //! host is meant.
@@ -33,12 +33,6 @@ macro_rules! kebab_word {
     };
 }
 
-kebab_word!(
-    /// The name of a permit profile (`bot-seat`): a kebab word.
-    ProfileName,
-    PROFILE_NAME_MAX,
-    "The longest name of a permit profile, in bytes."
-);
 kebab_word!(
     /// The name of a host (`object-host`): the one host a stamp is for. A kebab word.
     HostName,
