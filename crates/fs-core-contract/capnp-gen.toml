@@ -1,0 +1,4 @@
+# What `regenerate` compiles for this crate. Paths are relative to this file.
+schema_dir = "schema"
+output_dir = "src"
+schemas = ["common", "records", "change", "module", "stamp", "instance"]

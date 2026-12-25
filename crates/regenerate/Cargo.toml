@@ -1,0 +1,18 @@
+[package]
+name = "fs-core-contract-regenerate"
+description = "Regenerates the committed Rust code of a contract crate from its schema folder with our own compiler, from one small config file (capnp-gen.toml)"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "regenerate"
+path = "src/main.rs"
+
+[dependencies]
+# Our own pure-Rust schema compiler (ADR 0040).
+capnp-compiler = { version = "0.2.3", default-features = false }
+capnpc = "0.27"
+toml = "0.9"

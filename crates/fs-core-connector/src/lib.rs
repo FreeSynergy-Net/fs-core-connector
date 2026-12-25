@@ -1,0 +1,36 @@
+//! The connector of the core: it carries one call between two processes and lets a handler see it only after its stamp was checked.
+//!
+//! * [`frame`]: strict length-prefixed frames with a limit that is checked BEFORE anything is allocated; a short or over-long frame is
+//!   refused, never read leniently.
+//! * [`Hello`]: the first frame of every accepted connection, from the host to the client: the random 128-bit id of THIS connection,
+//!   made by the host. The client takes it to the door to get a stamp bound to it.
+//! * [`accept`]: measures the peer ONCE (`fs-core-os`), refuses another user, and makes the connection id.
+//! * [`serve`]: reads messages, asks the [`Checker`] (the door client) to check the stamp of EACH one, and calls the [`Handler`] only
+//!   with the checker's own `Verified`, never with a bare stamp. Every refusal is the same bytes on the wire; the reason goes only to
+//!   the [`Audit`] of the host.
+//! * [`Client`]: reads the hello and sends calls.
+//!
+//! Unix first: `accept` and the peer lookup need Unix sockets; frames, hello, messages, the serve loop and the client are generic over
+//! `std::io` and build everywhere. The Windows transport (named pipes) is a card.
+//!
+//! Pattern: Facade over Template Method (one serve loop, the host plugs in the handler and the audit). Deviation: none.
+
+#![deny(missing_docs)]
+#![warn(clippy::pedantic)]
+
+#[cfg(unix)]
+mod accept;
+mod check;
+mod client;
+pub mod frame;
+mod hello;
+mod message;
+mod serve;
+
+#[cfg(unix)]
+pub use accept::{AcceptRefused, Accepted, PeerLookup, RealPeers, accept};
+pub use check::{Checker, ConnectionFacts, Signed};
+pub use client::{CallError, Client};
+pub use hello::Hello;
+pub use message::{Message, REFUSED_REPLY};
+pub use serve::{Answer, Audit, Handler, serve};
