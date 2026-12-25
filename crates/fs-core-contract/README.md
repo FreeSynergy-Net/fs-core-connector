@@ -62,8 +62,8 @@ which win where this text differs.
 ## The answer of a call
 
 `command_answer` holds `CommandAnswer` (record id, object id, window state, refusal) with its own canonical bytes `fs-command-answer/1`;
-the window states are a draft. A refusal code reads `<format>-syntax`, `word-unknown` or the door's own code (`FormatName`, `DoorCode` in `names`).
-The command itself (`Command`, `Target`, `FrontendName`, `ParamName`, `WorkflowName` and the bytes `fs-command/1`) is in `fs-core-command`; import it from there. The answer reads its fields with the `FieldReader` of that crate and refuses with its own `AnswerError`, which carries the shared field reasons of `CommandError` whole (`AnswerError::Read`).
+the window states are a draft. A refusal code reads `<format>-syntax`, `word-unknown` or the door's own code (`FormatName` is in `fs-core-command`, `DoorCode` in `names`).
+The command itself (`Command`, `Target`, `FrontendName`, `ParamName`, `WorkflowName` and the bytes `fs-command/1`) is in `fs-core-command`; import it from there. The answer reads its fields with the `FieldReader` of that crate and refuses with the `AnswerError` of that crate, which carries the shared field reasons of `CommandError` whole (`AnswerError::Read`).
 
 ## Deliberately absent
 

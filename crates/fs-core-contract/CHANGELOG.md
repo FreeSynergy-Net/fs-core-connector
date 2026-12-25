@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+Changed (breaking): `FormatName` and `AnswerError` are no longer here: they are in `fs-core-command` and every user imports them from there, no re-export. `command_answer` (`CommandAnswer`, `Refusal`, `RefusalCode`, `WindowState`, `encode_answer`, `decode_answer`) and `DoorCode` stay for now. The bytes of `fs-command-answer/1` and every error text are unchanged.
+
 Changed (breaking): the answer of a call has its own error `AnswerError` (`BadName`, `DetailTooLong`, `UnknownTag`, `BadPresence`, `Read(CommandError)`) and reads its fields with the public `FieldReader` and `write_field` of `fs-core-command`; the small copy of the reader is deleted. `encode_answer`, `decode_answer`, `RefusalCode::parse`, `FormatName::parse` and `DoorCode::parse` return `AnswerError` (breaking). The bytes of `fs-command-answer/1` are unchanged.
 
 Changed (breaking): the command moves out: the command (`Command`, `Mode`, `Target`, `FrontendName`, `ParamName`, `WorkflowName`, `encode`, `decode`, `CommandError` and the bytes `fs-command/1`) is now `fs-core-command`; `fs-core-contract` deleted its copies and imports from there, no re-export. The answer of a call stays here as `command_answer` (with `FormatName`, `DoorCode`). The canonical bytes are unchanged.

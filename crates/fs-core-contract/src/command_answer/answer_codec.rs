@@ -6,11 +6,10 @@
 //!
 //! Pattern: Builder and Parser, as for the command in `fs-core-command`.
 
-use fs_core_command::{CommandError, FieldReader, write_field};
+use fs_core_command::{AnswerError, CommandError, FieldReader, write_field};
 
 use super::{
-    ANSWER_DOMAIN_TAG, AnswerError, CommandAnswer, MAX_DETAIL, Refusal, RefusalCode, VERSION,
-    WindowState,
+    ANSWER_DOMAIN_TAG, CommandAnswer, MAX_DETAIL, Refusal, RefusalCode, VERSION, WindowState,
 };
 
 const CODE_MAX: usize = 63 + 7;

@@ -1,11 +1,11 @@
 //! The answer of a command: golden bytes, round trips, refusals and the refusal codes.
 
-use fs_core_command::CommandError;
+use fs_core_command::{AnswerError, CommandError, FormatName};
 use fs_core_contract::command_answer::{
-    ANSWER_DOMAIN_TAG, AnswerError, CommandAnswer, Refusal, RefusalCode, WindowState,
-    decode_answer, encode_answer,
+    ANSWER_DOMAIN_TAG, CommandAnswer, Refusal, RefusalCode, WindowState, decode_answer,
+    encode_answer,
 };
-use fs_core_contract::names::{DoorCode, FormatName};
+use fs_core_contract::names::DoorCode;
 use fs_core_value::ObjectId;
 
 const ID: &str = "01934f5e-7b3c-7a11-8c2d-123456789abc";

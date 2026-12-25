@@ -4,10 +4,10 @@
 //!
 //! Pattern: Value Object - closed, plain data.
 
+use fs_core_command::{AnswerError, FormatName};
 use fs_core_value::ObjectId;
 
-use super::AnswerError;
-use crate::names::{DoorCode, FormatName};
+use crate::names::DoorCode;
 
 /// What a start of a program or workflow can answer. A draft: it grows with the window host.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

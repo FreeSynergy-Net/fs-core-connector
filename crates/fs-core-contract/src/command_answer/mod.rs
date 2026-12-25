@@ -2,7 +2,8 @@
 //!
 //! A call shape, not a command: the command itself (its model, names and canonical bytes `fs-command/1`) is in
 //! `fs-core-command`. An answer names its object by id and does not carry the object itself. Its refusals read
-//! [`FormatName`] and [`DoorCode`] (the names that only a refusal carries) and are refused with [`AnswerError`]; the
+//! [`FormatName`] (in `fs-core-command`) and [`DoorCode`] (the names that only a refusal carries) and are refused with
+//! `fs_core_command::AnswerError`; the
 //! fields are read with the one `FieldReader` of `fs-core-command`.
 //!
 //! Layout: see [`encode_answer`] and [`decode_answer`].
@@ -11,11 +12,9 @@
 
 mod answer;
 mod answer_codec;
-mod error;
 
 pub use answer::{CommandAnswer, Refusal, RefusalCode, WindowState};
 pub use answer_codec::{decode_answer, encode_answer};
-pub use error::AnswerError;
 
 /// The version byte that starts the canonical bytes of an answer.
 pub const VERSION: u8 = 1;
