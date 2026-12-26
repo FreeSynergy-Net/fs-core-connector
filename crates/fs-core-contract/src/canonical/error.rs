@@ -18,6 +18,8 @@ pub enum StampError {
     WrongFieldSize,
     /// The acting byte is none of person, ai, machine, run.
     UnknownActing,
+    /// The origin acting byte is `run`: a chain starts with a person, an AI or a machine, never a run.
+    BadOrigin,
     /// A text field is not valid UTF-8.
     NotText,
     /// The boot id is empty, longer than 64 characters or holds a character outside `[0-9a-zA-Z-]`.
@@ -38,6 +40,7 @@ impl fmt::Display for StampError {
             Self::FieldTooLong => "a field is too long",
             Self::WrongFieldSize => "a field has the wrong size",
             Self::UnknownActing => "unknown acting",
+            Self::BadOrigin => "bad origin",
             Self::NotText => "a text field is not valid text",
             Self::BadBootId => "bad boot id",
             Self::BadNonce => "bad nonce",

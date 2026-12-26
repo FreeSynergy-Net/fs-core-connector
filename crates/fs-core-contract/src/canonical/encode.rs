@@ -2,7 +2,7 @@
 //!
 //! Pattern: Builder - writes the fields in their one fixed order.
 
-use crate::Stamp;
+use crate::{Acting, Stamp};
 use fs_core_time::Ticks;
 use fs_core_value::{CheckedName, Reference};
 
@@ -49,6 +49,17 @@ pub fn encode(stamp: &Stamp) -> Result<Vec<u8>, StampError> {
             .as_bytes(),
     )?;
     field(&mut out, stamp.principal().canonical().as_bytes())?;
+    if stamp.origin_acting() == Acting::Run {
+        return Err(StampError::BadOrigin);
+    }
+    field(&mut out, &[acting_code(stamp.origin_acting())])?;
+    field(
+        &mut out,
+        stamp
+            .origin_seat()
+            .map_or("", CheckedName::as_str)
+            .as_bytes(),
+    )?;
     field(&mut out, stamp.audience().as_str().as_bytes())?;
     field(
         &mut out,

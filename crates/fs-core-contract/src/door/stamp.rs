@@ -22,6 +22,12 @@ pub struct StampParts {
     /// The principal: the person who gave the order or is accountable for it. For a person acting alone it is the caller;
     /// when `delegated` is set it equals it. The door sets it from its own records, never from the call.
     pub principal: Reference,
+    /// The kind of the actor that started the chain this stamp belongs to. For a stamp that is not a run it is the own `acting`;
+    /// a run copies it from its parent, so a chain keeps the kind of its first actor. It is never `Run`. The door sets it from the
+    /// seat, never from a call.
+    pub origin_acting: Acting,
+    /// The seat of that actor, when it held one (the own `seat` of a stamp that is not a run; a run copies it from its parent).
+    pub origin_seat: Option<ParticipantName>,
     /// The one host the stamp is for.
     pub audience: HostName,
     /// The home of the caller, when it has one.
@@ -96,6 +102,19 @@ impl Stamp {
     #[must_use]
     pub const fn principal(&self) -> &Reference {
         &self.parts.principal
+    }
+
+    /// The kind of the actor that started the chain (see [`StampParts::origin_acting`]). The AI mark and the AI ceiling read THIS,
+    /// never [`Stamp::acting`], which says only `Run` for a run.
+    #[must_use]
+    pub const fn origin_acting(&self) -> Acting {
+        self.parts.origin_acting
+    }
+
+    /// The seat of the actor that started the chain, when it held one.
+    #[must_use]
+    pub const fn origin_seat(&self) -> Option<&ParticipantName> {
+        self.parts.origin_seat.as_ref()
     }
 
     /// The one host the stamp is for.

@@ -96,6 +96,8 @@ fn parts() -> StampParts {
         seat: Some(ParticipantName::parse("claude-1").unwrap()),
         delegated: Some(Reference::parse("urn:uuid:0192f5a0-7b1c-7cde-8f00-123456789abd").unwrap()),
         principal: Reference::parse("urn:uuid:0192f5a0-7b1c-7cde-8f00-123456789abd").unwrap(),
+        origin_acting: Acting::Ai,
+        origin_seat: Some(ParticipantName::parse("claude-1").unwrap()),
         audience: HostName::parse("object-host").unwrap(),
         home: None,
         peer: PeerFacts {

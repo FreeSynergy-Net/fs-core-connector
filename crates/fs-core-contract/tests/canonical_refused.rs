@@ -20,6 +20,8 @@ fn parts() -> StampParts {
         seat: Some(ParticipantName::parse("ai-seat").unwrap()),
         delegated: Some(Reference::parse("person:ori").unwrap()),
         principal: Reference::parse("person:ori").unwrap(),
+        origin_acting: Acting::Ai,
+        origin_seat: Some(ParticipantName::parse("ai-seat").unwrap()),
         audience: HostName::parse("objects").unwrap(),
         home: Some(Reference::parse("file:///home/kal").unwrap()),
         peer: PeerFacts {
@@ -87,7 +89,16 @@ fn an_over_long_field_is_refused_both_ways() {
 fn a_field_of_the_wrong_size_is_refused() {
     let mut bytes = encode(&sample()).unwrap();
     // the connection id field starts after caller, acting, seat, delegated, principal, audience and home
-    let at = 1 + (4 + 10) + (4 + 1) + (4 + 7) + (4 + 10) + (4 + 10) + (4 + 7) + (4 + 16);
+    let at = 1
+        + (4 + 10)
+        + (4 + 1)
+        + (4 + 7)
+        + (4 + 10)
+        + (4 + 10)
+        + (4 + 1)
+        + (4 + 7)
+        + (4 + 7)
+        + (4 + 16);
     bytes[at..at + 4].copy_from_slice(&15u32.to_be_bytes());
     bytes.remove(at + 4);
     assert_eq!(decode(&bytes), Err(StampError::WrongFieldSize));
@@ -112,7 +123,7 @@ fn a_value_its_type_refuses_is_refused_on_reading() {
             "person-ori".to_owned(),
         ),
         (
-            1 + (4 + 10) + (4 + 1) + (4 + 7) + (4 + 10) + (4 + 10),
+            1 + (4 + 10) + (4 + 1) + (4 + 7) + (4 + 10) + (4 + 10) + (4 + 1) + (4 + 7),
             "OBJECTS".to_owned(),
         ),
     ] {
@@ -143,6 +154,8 @@ fn the_boot_id_is_one_to_sixty_four_plain_characters() {
         + (4 + 7)
         + (4 + 10)
         + (4 + 10)
+        + (4 + 1)
+        + (4 + 7)
         + (4 + 7)
         + (4 + 16)
         + (4 + 16)
@@ -204,4 +217,28 @@ fn a_stamp_without_a_principal_is_refused_on_reading() {
     cut.extend_from_slice(&0u32.to_be_bytes());
     cut.extend_from_slice(&bytes[at + 4 + 10..]);
     assert_eq!(decode(&cut), Err(StampError::BadValue));
+}
+
+#[test]
+fn an_origin_that_is_a_run_has_no_canonical_form_and_is_refused_on_reading() {
+    let stamp = Stamp::from_parts(StampParts {
+        origin_acting: Acting::Run,
+        ..parts()
+    });
+    assert_eq!(encode(&stamp), Err(StampError::BadOrigin));
+    // the origin acting byte follows the principal: caller, acting, seat, delegated, principal
+    let at = 1 + (4 + 10) + (4 + 1) + (4 + 7) + (4 + 10) + (4 + 10) + 4;
+    let mut bytes = encode(&sample()).unwrap();
+    bytes[at] = 3;
+    assert_eq!(decode(&bytes), Err(StampError::BadOrigin));
+    bytes[at] = 9;
+    assert_eq!(decode(&bytes), Err(StampError::UnknownActing));
+}
+
+#[test]
+fn an_origin_seat_that_is_no_participant_name_is_refused_on_reading() {
+    let at = 1 + (4 + 10) + (4 + 1) + (4 + 7) + (4 + 10) + (4 + 10) + (4 + 1);
+    let mut bytes = encode(&sample()).unwrap();
+    bytes[at + 4..at + 4 + 7].copy_from_slice(b"AI-SEAT");
+    assert_eq!(decode(&bytes), Err(StampError::BadValue));
 }

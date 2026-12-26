@@ -5,7 +5,7 @@
 use std::time::Duration;
 
 use crate::names::{HostName, ParticipantName};
-use crate::{ConnectionId, PeerFacts, Stamp, StampParts};
+use crate::{Acting, ConnectionId, PeerFacts, Stamp, StampParts};
 use fs_core_time::{BootId, Ticks};
 use fs_core_value::{CheckedName, Reference};
 
@@ -75,6 +75,11 @@ pub fn decode(bytes: &[u8]) -> Result<Stamp, StampError> {
     let seat = r.optional(|t| ParticipantName::parse(t).ok())?;
     let delegated = r.optional(|t| Reference::parse(t).ok())?;
     let principal = r.text()?;
+    let origin_acting = acting_from_code(r.array::<1>()?[0])?;
+    if origin_acting == Acting::Run {
+        return Err(StampError::BadOrigin);
+    }
+    let origin_seat = r.optional(|t| ParticipantName::parse(t).ok())?;
     let audience = r.text()?;
     let home = r.optional(|t| Reference::parse(t).ok())?;
     let connection = ConnectionId::from_bytes(r.array::<16>()?);
@@ -97,6 +102,8 @@ pub fn decode(bytes: &[u8]) -> Result<Stamp, StampError> {
         acting,
         seat,
         delegated,
+        origin_acting,
+        origin_seat,
         principal: Reference::parse(&principal).map_err(|_| StampError::BadValue)?,
         audience: HostName::parse(&audience).map_err(|_| StampError::BadValue)?,
         home,
