@@ -14,7 +14,7 @@ fn a_real_socket_pair_of_this_user_is_accepted_with_the_facts_of_the_kernel() {
     let (stream, _other) = UnixStream::pair().unwrap();
     let socket = fs_core_os::local_link(stream);
     let accepted = accept(&socket).unwrap();
-    assert_eq!(accepted.facts.peer.pid, std::process::id());
+    assert_eq!(accepted.facts().peer.pid, std::process::id());
 }
 
 #[cfg(any(target_os = "linux", target_os = "android"))]
@@ -22,8 +22,8 @@ fn a_real_socket_pair_of_this_user_is_accepted_with_the_facts_of_the_kernel() {
 fn every_accepted_connection_gets_a_fresh_non_zero_id() {
     let (stream, _other) = UnixStream::pair().unwrap();
     let socket = fs_core_os::local_link(stream);
-    let first = accept(&socket).unwrap().facts.connection;
-    let second = accept(&socket).unwrap().facts.connection;
+    let first = accept(&socket).unwrap().facts().connection;
+    let second = accept(&socket).unwrap().facts().connection;
     assert_ne!(first, second);
     assert_ne!(first.as_bytes(), &[0; 16]);
 }

@@ -25,11 +25,30 @@ pub struct ConnectionFacts {
     pub peer: PeerFacts,
 }
 
-/// An accepted connection: what THIS host knows about it from its own socket (plain data, so the serve loop is the same on every system; only `accept` needs Unix).
+/// An accepted connection: what THIS host knows about it from its own socket (plain data, so the serve loop is the same on every system).
+/// Only [`accept`](crate::accept) makes one: the field is private, so no caller can build an `Accepted` and skip the peer measurement:
+///
+/// ```compile_fail,E0451
+/// fn forge(facts: fs_core_connector::ConnectionFacts) -> fs_core_connector::Accepted {
+///     fs_core_connector::Accepted { facts }
+/// }
+/// ```
 #[derive(Clone, Copy, Debug)]
 pub struct Accepted {
+    facts: ConnectionFacts,
+}
+
+impl Accepted {
+    /// Only `accept` makes one, from what it measured itself.
+    pub(crate) const fn new(facts: ConnectionFacts) -> Self {
+        Self { facts }
+    }
+
     /// The facts the stamp of every message of this connection must match.
-    pub facts: ConnectionFacts,
+    #[must_use]
+    pub const fn facts(&self) -> &ConnectionFacts {
+        &self.facts
+    }
 }
 
 /// Checks the stamp of ONE message of ONE connection.

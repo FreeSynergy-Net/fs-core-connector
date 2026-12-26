@@ -52,7 +52,7 @@ pub fn serve<S: Read + Write, C: Checker>(
     handler: &dyn Handler<C::Verified>,
     audit: &dyn Audit,
 ) -> Result<(), FrameError> {
-    let facts = &accepted.facts;
+    let facts = accepted.facts();
     write_frame(stream, &Hello(facts.connection).to_bytes())?;
     loop {
         let frame = match read_frame(stream) {

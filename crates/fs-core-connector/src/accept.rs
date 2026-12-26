@@ -51,10 +51,8 @@ fn accept_on(node: &dyn OsNode, link: &Link) -> Result<Accepted, AcceptRefused> 
     }
     let mut id = [0_u8; 16];
     fs_core_os::random(&mut id).map_err(|_| AcceptRefused::NoRandom)?;
-    Ok(Accepted {
-        facts: ConnectionFacts {
-            connection: ConnectionId::from_bytes(id),
-            peer,
-        },
-    })
+    Ok(Accepted::new(ConnectionFacts {
+        connection: ConnectionId::from_bytes(id),
+        peer,
+    }))
 }

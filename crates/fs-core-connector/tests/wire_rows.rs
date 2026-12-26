@@ -110,8 +110,8 @@ fn a_peer_of_another_user_a_gone_peer_and_an_unmeasurable_peer_are_not_accepted(
 fn every_accepted_connection_has_its_own_random_id() {
     let (socket, _other) = link_pair().unwrap();
     let node = fake(Ok(peer()), true);
-    let first = accept_with_node(&node, &socket).unwrap().facts.connection;
-    let second = accept_with_node(&node, &socket).unwrap().facts.connection;
+    let first = accept_with_node(&node, &socket).unwrap().facts().connection;
+    let second = accept_with_node(&node, &socket).unwrap().facts().connection;
     assert_ne!(first, second);
     assert_ne!(first.as_bytes(), &[0; 16]);
 }
