@@ -24,6 +24,9 @@ own_os_node!(WindowsNode, "windows");
 impl PeerPart for WindowsNode {}
 // the part's own default is the web's reason `no-elevation`; windows HAS a prompt that is not built, so it answers not-answered
 impl PrivilegePart for WindowsNode {
+    fn can_ask(&self) -> Answer<()> {
+        away(AwayReason::NotAnswered)
+    }
     fn argv_for(&self, _command: &ElevatedCommand) -> Answer<Vec<OsString>> {
         away(AwayReason::NotAnswered)
     }

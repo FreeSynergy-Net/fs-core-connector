@@ -215,6 +215,16 @@ impl ElevatedCommand {
 /// impl fs_core_os::PrivilegePart for Mine {}
 /// ```
 pub trait PrivilegePart: Sealed {
+    /// Does this family have a prompt at all? A question that needs no command and no trusted program: an installer asks it BEFORE it
+    /// builds a plan, and a row on a family without a prompt asks it without an install helper being there.
+    ///
+    /// # Errors
+    /// `Away(no-elevation)` where the family cannot ask (web, ios, android, harmony); `Away(not-answered)` where the family has a prompt
+    /// that is not built yet (windows). `Ok` does NOT say the install helper is installed: that is the trusted-program part's answer.
+    fn can_ask(&self) -> Answer<()> {
+        away(AwayReason::NoElevation)
+    }
+
     /// The command line that runs this ONE command through the family's prompt (it does not run it).
     ///
     /// # Errors

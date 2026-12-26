@@ -15,6 +15,10 @@ use crate::parts::{ElevatedCommand, PrivilegePart};
 pub(crate) const PKEXEC: &str = "/usr/bin/pkexec";
 
 impl PrivilegePart for LinuxNode {
+    fn can_ask(&self) -> Answer<()> {
+        Ok(())
+    }
+
     fn argv_for(&self, command: &ElevatedCommand) -> Answer<Vec<OsString>> {
         if command.program().path() != std::path::Path::new(INSTALL_HELPER) {
             return Err(Refusal::Refused(RefusedReason::NotTrusted));

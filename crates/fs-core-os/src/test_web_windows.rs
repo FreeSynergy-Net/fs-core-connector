@@ -44,6 +44,14 @@ fn web_has_no_local_peer() {
 }
 
 #[test]
+fn can_ask_says_whether_the_family_has_a_prompt_without_any_command() {
+    assert_eq!(code(WebNode.privilege().can_ask()), "no-elevation");
+    assert_eq!(code(WindowsNode.privilege().can_ask()), "not-answered");
+    // the control twin: the linux node has a prompt (it does not say the install helper is installed)
+    assert_eq!(code(OsNode::privilege(&LinuxNode).can_ask()), "answered");
+}
+
+#[test]
 fn web_has_no_elevation_and_no_suspend_count() {
     assert_eq!(
         code(WebNode.privilege().argv_for(&command())),
