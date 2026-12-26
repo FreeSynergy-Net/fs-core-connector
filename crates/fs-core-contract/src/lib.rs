@@ -4,7 +4,7 @@
 //! * [`records_capnp`] - the records answer: `RecordView` (with its `kind`), `Page`, `Value`, `WriteResult`
 //! * [`change_capnp`] - who changed what: `ChangeRef`, `Origin`, `StepRef`, `Conflict`, `ChangeSink`
 //! * [`stamp_capnp`] - the door stamp as a schema (the door signs and checks it; no crypto here)
-//! * [`canonical`] - the one encoder and decoder of the stamp bytes `fs-door-stamp/1`
+//! * [`canonical`] - the one encoder and decoder of the stamp bytes `fs-door-stamp/2`
 //! * [`WindowState`] - what a start answers about its window, converted to and from the generic output of the answer of a call
 //!   at its edge (the answer itself, `fs-command-answer/1`, and the command are in `fs-core-command`)
 //! * [`names`] - the names only the contract needs (the generic values and names are in `fs-core-value`); [`Stamp`], [`Acting`],

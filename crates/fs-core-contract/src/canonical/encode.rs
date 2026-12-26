@@ -48,6 +48,7 @@ pub fn encode(stamp: &Stamp) -> Result<Vec<u8>, StampError> {
             .map_or_else(String::new, Reference::canonical)
             .as_bytes(),
     )?;
+    field(&mut out, stamp.principal().canonical().as_bytes())?;
     field(&mut out, stamp.audience().as_str().as_bytes())?;
     field(
         &mut out,

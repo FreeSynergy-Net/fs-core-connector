@@ -18,6 +18,7 @@ fn parts() -> StampParts {
         acting: Acting::Ai,
         seat: Some(ParticipantName::parse("ai-seat").unwrap()),
         delegated: Some(Reference::parse("person:ori").unwrap()),
+        principal: Reference::parse("person:ori").unwrap(),
         audience: HostName::parse("objects").unwrap(),
         home: Some(Reference::parse("file:///home/kal").unwrap()),
         peer: PeerFacts {
@@ -41,7 +42,7 @@ fn sample() -> Stamp {
 
 /// The bytes of `sample()`, field by field behind a four-byte length (see the module doc of `canonical`). The layout is the
 /// one of the first draft; only the home text differs (an absolute reference now, not a bare path).
-const GOLDEN: &str = "010000000a706572736f6e3a6b616c00000001010000000761692d736561740000000a706572736f6e3a6f7269000000076f626a656374730000001066696c653a2f2f2f686f6d652f6b616c00000010abababababababababababababababab00000004000003e8000000040000109200000008000000000000006300000006626f6f742d350000000800000000000003e80000000800000000000497c800000008000000000000000c000000100102030405060708090a0b0c0d0e0f10";
+const GOLDEN: &str = "020000000a706572736f6e3a6b616c00000001010000000761692d736561740000000a706572736f6e3a6f72690000000a706572736f6e3a6f7269000000076f626a656374730000001066696c653a2f2f2f686f6d652f6b616c00000010abababababababababababababababab00000004000003e8000000040000109200000008000000000000006300000006626f6f742d350000000800000000000003e80000000800000000000497c800000008000000000000000c000000100102030405060708090a0b0c0d0e0f10";
 
 fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write;
@@ -92,7 +93,7 @@ fn the_bytes_are_deterministic_and_stable() {
         GOLDEN,
         "the canonical form changed: that is a new version"
     );
-    assert_eq!(DOMAIN_TAG, "fs-door-stamp/1");
+    assert_eq!(DOMAIN_TAG, "fs-door-stamp/2");
 }
 
 #[test]

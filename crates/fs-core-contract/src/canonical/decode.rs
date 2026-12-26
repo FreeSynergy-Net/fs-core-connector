@@ -74,6 +74,7 @@ pub fn decode(bytes: &[u8]) -> Result<Stamp, StampError> {
     let acting = acting_from_code(r.array::<1>()?[0])?;
     let seat = r.optional(|t| ParticipantName::parse(t).ok())?;
     let delegated = r.optional(|t| Reference::parse(t).ok())?;
+    let principal = r.text()?;
     let audience = r.text()?;
     let home = r.optional(|t| Reference::parse(t).ok())?;
     let connection = ConnectionId::from_bytes(r.array::<16>()?);
@@ -96,6 +97,7 @@ pub fn decode(bytes: &[u8]) -> Result<Stamp, StampError> {
         acting,
         seat,
         delegated,
+        principal: Reference::parse(&principal).map_err(|_| StampError::BadValue)?,
         audience: HostName::parse(&audience).map_err(|_| StampError::BadValue)?,
         home,
         peer: PeerFacts { uid, pid, started },

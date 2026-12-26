@@ -55,8 +55,8 @@ A module refuses a caller that still sends an old option, and never ignores it s
 
 ## The stamp bytes
 
-`canonical` holds the one encoder and decoder of the signed bytes `fs-door-stamp/1` of a `Stamp` (version
-byte, then length-prefixed fields, strict decode; one tick is one millisecond). Signing and verifying stay in the door. The bytes of `fs-door-stamp/1` are fixed by the golden vectors of this crate,
+`canonical` holds the one encoder and decoder of the signed bytes `fs-door-stamp/2` of a `Stamp` (version
+byte, then length-prefixed fields, strict decode; one tick is one millisecond). Signing and verifying stay in the door. The bytes of `fs-door-stamp/2` are fixed by the golden vectors of this crate,
 which win where this text differs.
 
 ## The answer of a call
@@ -68,7 +68,7 @@ The command itself (`Command`, `Target`, `FrontendName`, `ParamName`, `WorkflowN
 
 1. `tree` and its shapes (`TreeAsk`, `Node`, `Disclosure`): they belong to the object host.
 2. The eighteen topic schemas, the object envelope and the change feed of the old common schema: each topic contract imports this crate's `SCHEMA_DIR` later.
-3. Any crypto: `Stamp` is a schema only; the door signs and checks the canonical bytes `fs-door-stamp/1`.
+3. Any crypto: `Stamp` is a schema only; the door signs and checks the canonical bytes `fs-door-stamp/2`.
 4. Checked name types (see above).
 
 ## Generated code

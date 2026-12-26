@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+Changed (breaking): principal (AI-written, Claude Sonnet 5.5; breaking, security class): the stamp carries the principal, the person who gave the order or is accountable for it (`StampParts::principal`, `Stamp::principal()`, schema field `principal @15`). The canonical bytes are `fs-door-stamp/2`: version byte 2, the principal field right after `delegated`, domain tag `fs-door-stamp/2`; version 1 is refused (`WrongVersion`); a stamp without a principal does not read back. The rules (a person acting alone is its own principal; `delegated` set means principal equals it; AI, machine and run get it from the door's records) are checked in the door client and set in the door service, not here.
+
 Changed (breaking): `BootId`, `BOOT_ID_MAX`, `Ticks` and `TicksSource` are deleted here: they are in `fs-core-time` and every user imports them from there, no re-export. `BootId::parse` is an inherent method of the moved type and refuses with `BootIdProblem` in place of `ValueProblem`; the stamp bytes and every error text of the contract are unchanged (`StampError::BadBootId` stays). The tests of the moved types moved with them (rows BT-1 to BT-4 of `fs-core-time`).
 
 Changed (breaking): `command_answer` (`CommandAnswer`, `Refusal`, `RefusalCode`, `encode_answer`, `decode_answer`, `fs-command-answer/1`) is deleted here: it is in `fs-core-command` and every user imports it from there, no re-export. Its bytes changed once (never released): the output is a generic `AnswerValue` (tag 2: basic type number, then the text as a field). `WindowState` stays as a local type in the crate root with `TryFrom` to and from `AnswerValue`; `DoorCode` stays in `names`, wraps `CodeWord` and converts both ways.

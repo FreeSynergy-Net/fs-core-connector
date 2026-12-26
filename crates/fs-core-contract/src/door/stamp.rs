@@ -19,6 +19,9 @@ pub struct StampParts {
     pub seat: Option<ParticipantName>,
     /// The person this stamp acts for (the intersection of both rights counts), when delegated.
     pub delegated: Option<Reference>,
+    /// The principal: the person who gave the order or is accountable for it. For a person acting alone it is the caller;
+    /// when `delegated` is set it equals it. The door sets it from its own records, never from the call.
+    pub principal: Reference,
     /// The one host the stamp is for.
     pub audience: HostName,
     /// The home of the caller, when it has one.
@@ -86,6 +89,13 @@ impl Stamp {
     #[must_use]
     pub const fn delegated(&self) -> Option<&Reference> {
         self.parts.delegated.as_ref()
+    }
+
+    /// The principal: the person who gave the order or is accountable for it, by reference (the id only, like the caller). It is
+    /// always a person: a door never mints a stamp whose principal is an AI, a machine, a run or a group.
+    #[must_use]
+    pub const fn principal(&self) -> &Reference {
+        &self.parts.principal
     }
 
     /// The one host the stamp is for.

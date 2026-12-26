@@ -1,4 +1,4 @@
-//! The canonical bytes of the door stamp, `fs-door-stamp/1`: the one encoder and decoder.
+//! The canonical bytes of the door stamp, `fs-door-stamp/2`: the one encoder and decoder.
 //!
 //! The door signs these bytes and every door client verifies the signature over exactly these bytes; signing and
 //! verifying are not here. The layout is fixed, never serde-dependent and never Cap'n Proto: a version byte first, then
@@ -44,11 +44,11 @@ const fn acting_from_code(code: u8) -> Result<Acting, StampError> {
     }
 }
 
-/// The version byte that starts the canonical bytes (`fs-door-stamp/1`).
-pub const VERSION: u8 = 1;
+/// The version byte that starts the canonical bytes (`fs-door-stamp/2`).
+pub const VERSION: u8 = 2;
 
 /// The domain tag a signer puts before the bytes, so a signature over a stamp can never be read as another message.
-pub const DOMAIN_TAG: &str = "fs-door-stamp/1";
+pub const DOMAIN_TAG: &str = "fs-door-stamp/2";
 
 /// The exact size of the nonce the door mints, in bytes; any other size is refused both ways.
 pub const NONCE_LEN: usize = 16;

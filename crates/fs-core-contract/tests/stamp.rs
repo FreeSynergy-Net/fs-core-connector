@@ -12,11 +12,12 @@ fn a_stamp_keeps_every_field() {
     let mut message = new_message();
     {
         let mut stamp = message.init_root::<stamp::Builder>();
-        stamp.set_version(1);
+        stamp.set_version(2);
         stamp.set_caller("person:kal");
         stamp.set_acting(Acting::Ai);
         stamp.set_seat("ai-seat");
         stamp.set_delegated("person:ori");
+        stamp.set_principal("person:ori");
         stamp.set_home("/home/kal");
         stamp.set_audience("fs-core-objects");
         stamp.reborrow().init_connection().set_lo(77);
@@ -33,11 +34,15 @@ fn a_stamp_keeps_every_field() {
     }
     let reader = over_the_wire(&message);
     let stamp = reader.get_root::<stamp::Reader>().unwrap();
-    assert_eq!(stamp.get_version(), 1);
+    assert_eq!(stamp.get_version(), 2);
     assert_eq!(stamp.get_caller().unwrap().to_str().unwrap(), "person:kal");
     assert_eq!(stamp.get_acting().unwrap(), Acting::Ai);
     assert_eq!(
         stamp.get_delegated().unwrap().to_str().unwrap(),
+        "person:ori"
+    );
+    assert_eq!(
+        stamp.get_principal().unwrap().to_str().unwrap(),
         "person:ori"
     );
     assert_eq!(stamp.get_home().unwrap().to_str().unwrap(), "/home/kal");
