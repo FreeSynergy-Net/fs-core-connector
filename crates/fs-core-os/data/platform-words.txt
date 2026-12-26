@@ -1,16 +1,24 @@
 # The platform words of the OS tree, as data (read by `fs_core_os::PlatformWords`). One row per line, words split by one space.
 #
-#   node <name> <parent>            a node of the OS tree; `-` = no parent (a root beside the others). A child belongs to its parent.
+#   node <name> <parent>            a node of the OS tree; `-` = no parent (only the root `os`, the node of a family without parts). A child belongs to its parent.
 #   arch <word> <target_arch>       a machine architecture word; <target_arch> is what a Rust build of that machine calls it.
 #   alias <word> <arch>             a foreign spelling of an architecture word (other package systems).
 #   triple <triple> <arch> <node> <abi>
 #                                   a foreign target triple mapped to the two attributes arch + node; <abi> (the libc or runtime the
 #                                   binary was built for) is NOT part of a platform word: it stays an artifact requirement (`-` = none).
 #
+# The nodes that have a node type in the code are os, unix, linux, apple and android; macos, ios, fedora, debian, arch, bsd, windows,
+# harmony and web are data-only nodes (no node type yet).
+#
+# The tree is the one decided shape; a row of the crate compares it with the nodes of the code (a code node is a data node and never delegates
+# outside its chain). `wasm32-unknown-unknown` -> `web` is a CHOICE (a browser build); WASI (`wasm32-wasip1`, `wasm32-wasip2`) has NO row: it is left
+# out, not guessed, until a node for it is decided.
+#
 # The platform of an artifact is two attributes, `arch` and a node name; they are never joined into one string, and a triple is never
 # guessed in code: only a row below maps it.
 
-node unix -
+node os -
+node unix os
 node linux unix
 node fedora linux
 node debian linux
@@ -20,9 +28,9 @@ node bsd unix
 node apple unix
 node macos apple
 node ios apple
-node windows -
-node harmony -
-node web -
+node windows os
+node harmony os
+node web os
 
 arch x86_64 x86_64
 arch aarch64 aarch64
@@ -51,6 +59,10 @@ triple aarch64-apple-ios aarch64 ios -
 triple x86_64-pc-windows-msvc x86_64 windows msvc
 triple aarch64-pc-windows-msvc aarch64 windows msvc
 triple x86_64-pc-windows-gnu x86_64 windows gnu
+triple x86_64-windows-msvc x86_64 windows msvc
+triple aarch64-windows-msvc aarch64 windows msvc
+triple x86_64-linux-musl x86_64 linux musl
+triple aarch64-linux-musl aarch64 linux musl
 triple aarch64-unknown-linux-ohos aarch64 harmony ohos
 triple x86_64-unknown-linux-ohos x86_64 harmony ohos
 triple wasm32-unknown-unknown wasm32 web -

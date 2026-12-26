@@ -9,15 +9,21 @@ fn words() -> &'static PlatformWords {
 #[test]
 fn the_tree_is_the_decided_shape() {
     let w = words();
-    assert_eq!(w.chain("fedora"), Some(vec!["fedora", "linux", "unix"]));
-    assert_eq!(w.chain("android"), Some(vec!["android", "linux", "unix"]));
-    assert_eq!(w.chain("macos"), Some(vec!["macos", "apple", "unix"]));
-    assert_eq!(w.chain("ios"), Some(vec!["ios", "apple", "unix"]));
-    assert_eq!(w.chain("bsd"), Some(vec!["bsd", "unix"]));
+    assert_eq!(
+        w.chain("fedora"),
+        Some(vec!["fedora", "linux", "unix", "os"])
+    );
+    assert_eq!(
+        w.chain("android"),
+        Some(vec!["android", "linux", "unix", "os"])
+    );
+    assert_eq!(w.chain("macos"), Some(vec!["macos", "apple", "unix", "os"]));
+    assert_eq!(w.chain("ios"), Some(vec!["ios", "apple", "unix", "os"]));
+    assert_eq!(w.chain("bsd"), Some(vec!["bsd", "unix", "os"]));
     for beside in ["windows", "harmony", "web"] {
         assert_eq!(
             w.chain(beside),
-            Some(vec![beside]),
+            Some(vec![beside, "os"]),
             "{beside} stands beside unix"
         );
     }
@@ -31,6 +37,10 @@ fn an_artifact_fits_its_own_node_or_a_parent_of_the_machine_and_nothing_else() {
     assert!(w.node_fits("fedora", "fedora"));
     assert!(w.node_fits("linux", "fedora"));
     assert!(w.node_fits("unix", "fedora"));
+    assert!(
+        w.node_fits("os", "fedora") && w.node_fits("os", "windows"),
+        "the root fits every machine"
+    );
     assert!(!w.node_fits("debian", "fedora"), "a sibling does not fit");
     assert!(
         !w.node_fits("fedora", "linux"),
@@ -127,8 +137,7 @@ fn every_row_of_the_shipped_data_points_at_words_that_exist() {
 #[test]
 fn the_node_of_this_build_is_a_node_of_the_tree() {
     let name = crate::this_node().name();
-    // the root node (a family without parts) is the only name that the tree does not carry: it is every family's away
-    assert!(words().is_node(name) || name == "root", "{name}");
+    assert!(words().is_node(name), "{name}");
 }
 
 #[test]
@@ -180,4 +189,59 @@ fn the_reading_is_strict() {
         "the triple is defined twice"
     );
     assert!(PlatformWords::parse("# only a comment\n\n").is_ok());
+}
+
+/// The code nodes of `nodes.rs` read from its text (no cfg: every node is compiled on one system or another): (type, name, the node
+/// it delegates to, `None` for the shared Unix node that delegates to nobody).
+fn code_nodes() -> Vec<(String, String, Option<&'static str>)> {
+    let text = include_str!("nodes.rs");
+    let inherits: Vec<&str> = text
+        .lines()
+        .filter_map(|l| l.trim().strip_prefix("inherit_unix!(")?.strip_suffix(");"))
+        .collect();
+    text.lines()
+        .filter_map(|l| {
+            let inner = l.trim().strip_prefix("os_node!(")?.strip_suffix(");")?;
+            let (ty, name) = inner.split_once(", ")?;
+            let name = name.trim_matches('"');
+            let parent = inherits.contains(&ty).then_some("unix");
+            Some((ty.to_owned(), name.to_owned(), parent))
+        })
+        .collect()
+}
+
+#[test]
+fn every_code_node_is_a_data_node_and_never_contradicts_its_data_parent() {
+    let w = words();
+    let nodes = code_nodes();
+    // the scan sees the nodes of nodes.rs (the unix, apple, linux and android node), so a renamed macro cannot empty this row
+    assert!(nodes.len() >= 4, "{nodes:?}");
+    for (ty, name, delegates_to) in &nodes {
+        let chain = w
+            .chain(name)
+            .unwrap_or_else(|| panic!("{ty} \"{name}\" is no node of the data"));
+        match delegates_to {
+            // the shared Unix node delegates to nobody: its only parent in the data is the root `os` (the RootNode)
+            None => assert_eq!(chain, vec![name.as_str(), "os"], "{name}"),
+            // a node delegates to an ANCESTOR in the data (it may skip a level, never name a node outside its chain)
+            Some(parent) => assert!(
+                chain[1..].contains(parent),
+                "{name} delegates to {parent}, its chain is {chain:?}"
+            ),
+        }
+    }
+}
+
+#[test]
+fn the_nodes_that_skip_a_level_are_named_here() {
+    // a code node that delegates to a farther ancestor than its data parent skips the level between: only these may, each is a card
+    let skipping: Vec<String> = code_nodes()
+        .into_iter()
+        .filter_map(|(_, name, delegates_to)| {
+            let chain = words().chain(&name)?;
+            (delegates_to? != chain[1]).then_some(name)
+        })
+        .collect();
+    // android delegates to the shared Unix node although the tree puts it under linux (card in the CHECKLIST of this crate)
+    assert_eq!(skipping, vec!["android".to_owned()]);
 }
