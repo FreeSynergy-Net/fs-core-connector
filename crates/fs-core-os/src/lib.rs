@@ -38,6 +38,7 @@ mod parts;
 mod peer;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 mod peer_process;
+mod platform;
 #[cfg(unix)]
 mod private_dir;
 #[cfg(any(target_os = "linux", target_os = "android"))]
@@ -69,6 +70,7 @@ pub use parts::{
     PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, SYSTEM_DATA, ToolIdentity,
     TrustedPathPart, TrustedProgramPart, TrustedTool,
 };
+pub use platform::{PlatformWords, TripleRow, WordsError};
 pub use random::random;
 
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
@@ -83,6 +85,8 @@ use {
 mod test_linux_node;
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
 mod test_module_folder;
+#[cfg(test)]
+mod test_platform;
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
 mod test_trusted_path;
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
