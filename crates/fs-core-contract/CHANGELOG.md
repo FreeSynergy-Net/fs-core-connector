@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0
 
 Changed (breaking): Origin (AI-written, Claude Sonnet 5.5; breaking, security class; joins `fs-door-stamp/2` in place while no repo is tagged): the stamp carries the kind and the seat of the actor that started its chain (`StampParts::origin_acting`, `origin_seat`, `Stamp::origin_acting()`, `Stamp::origin_seat()`; schema `originActing @16`, `originSeat @17`). For a stamp that is not a run they are its own `acting` and `seat`; a run copies them from its parent. The origin is never `Run`: the encoder and the decoder refuse it (`StampError::BadOrigin`). The AI mark and the AI ceiling read the origin, never `acting`. The golden vector is regenerated, the old one is gone.
 
