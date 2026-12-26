@@ -6,19 +6,33 @@
 //! that works on a file or a folder judges it through an open handle (the no-follow rule), never by its path twice. A family
 //! that has no such fact answers "none" or a refusal, and every caller then fails closed. No wire code, no process, no clock
 //! of wall time here.
+//!
+//! The parts: every OS behaviour is a PART on a family node (`OsNode`), each with an `Away` default; the root node answers every part
+//! away. The security parts are sealed (only this crate's nodes implement them) and `random` is a function chosen inside this crate,
+//! never passed in. The free functions below are wrapped by the unix node in the next head.
 
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+mod away;
 mod boot;
+#[cfg(fs_core_os_fake)]
+pub mod fake;
+mod handle;
+#[cfg(unix)]
+mod link_unix;
 #[cfg(unix)]
 mod module_folder;
+mod node;
+mod parts;
 #[cfg(unix)]
 mod peer;
 #[cfg(unix)]
 mod private_dir;
 #[cfg(unix)]
 mod process_image;
+mod random;
+mod sealed;
 #[cfg(unix)]
 mod trusted_floor;
 #[cfg(unix)]
@@ -28,15 +42,25 @@ mod trusted_path;
 #[cfg(unix)]
 mod trusted_program;
 
+pub use away::{Answer, AwayReason, Refusal, RefusedReason, away};
 pub use boot::BootClock;
+pub use handle::{OsBorrowed, OsHandle};
 #[cfg(unix)]
 pub use module_folder::{ModuleFolderFacts, ModuleFolderRefusal, check_module_folder};
+pub use node::{OsNode, RootNode};
+pub use parts::{
+    BootClockPart, Duplex, ElevatedCommand, FileHandlePart, ImageIdentity, Judged, KeyFilePart,
+    Link, LinkKind, LinkPart, PackageSystemPart, PathFloor, PathTarget, PeerPart, PlacesPart,
+    PrivateFolder, PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, ToolIdentity,
+    TrustedPathPart, TrustedProgramPart,
+};
 #[cfg(unix)]
 pub use peer::{PeerError, peer_facts, same_user};
 #[cfg(unix)]
 pub use private_dir::{PrivateDirRefusal, check_private_dir, open_private_dir};
 #[cfg(unix)]
 pub use process_image::{ProcessImage, ProcessImageError, process_image};
+pub use random::random;
 #[cfg(unix)]
 pub use trusted_floor::PACKAGED_MODULES;
 #[cfg(unix)]
