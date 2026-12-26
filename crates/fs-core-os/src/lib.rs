@@ -12,15 +12,25 @@
 
 mod boot;
 #[cfg(unix)]
+mod module_folder;
+#[cfg(unix)]
 mod peer;
 #[cfg(unix)]
 mod private_dir;
 #[cfg(unix)]
 mod process_image;
 #[cfg(unix)]
+mod trusted_floor;
+#[cfg(unix)]
+mod trusted_open;
+#[cfg(unix)]
 mod trusted_path;
+#[cfg(unix)]
+mod trusted_program;
 
 pub use boot::BootClock;
+#[cfg(unix)]
+pub use module_folder::{ModuleFolderFacts, ModuleFolderRefusal, check_module_folder};
 #[cfg(unix)]
 pub use peer::{PeerError, peer_facts, same_user};
 #[cfg(unix)]
@@ -28,4 +38,12 @@ pub use private_dir::{PrivateDirRefusal, check_private_dir, open_private_dir};
 #[cfg(unix)]
 pub use process_image::{ProcessImage, ProcessImageError, process_image};
 #[cfg(unix)]
-pub use trusted_path::{TrustedPathRefusal, check_trusted_path};
+pub use trusted_floor::PACKAGED_MODULES;
+#[cfg(unix)]
+pub use trusted_open::{Install, open_in_folder, reopen_for_read};
+#[cfg(unix)]
+pub use trusted_path::{
+    Floor, FloorRefusal, Target, TrustedFacts, TrustedPathRefusal, check_trusted_path,
+};
+#[cfg(unix)]
+pub use trusted_program::{ProgramRefusal, TrustedProgram, trust_system_tool};

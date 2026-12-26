@@ -11,3 +11,6 @@ Each crate keeps its own CHECKLIST.md; this file holds the cards that belong to 
 - [ ] Card (26.12.2026): the peer facts are read in two steps (pid, then start time and owner); read them from one handle so a reused pid cannot pass (F6).
 - [ ] Card (26.12.2026): no rate bound per peer on accept; add one with the door's rate bound.
 - [ ] Card (26.12.2026): commit Cargo.lock after fs-core-value (and fs-core-command, fs-core-code) are published in the index; today a local patch file builds them.
+- [ ] Card (27.12.2026): Windows half of the trusted path (`check_trusted_path`, `trust_system_tool`, `check_module_folder`, `open_in_folder`): every part answers a coded refusal on a family without the fact, so a caller fails closed; the Windows walk (no reparse point, owner, ACL) needs its own rows on the Windows runner.
+- [ ] Card (27.12.2026): the runner of an elevated program executes the kept handle (`fexecve` / `execveat`) where the family has it, for a call made by the process that holds it; `proc_path` is never handed to a child (`sudo`). Row on the real run path (the package helper).
+- [ ] Card (27.12.2026): the package that installs packaged modules puts them below `PACKAGED_MODULES`; agree the subfolder with the module host and the package builder before the first rpm.

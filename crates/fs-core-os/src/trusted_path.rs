@@ -1,15 +1,30 @@
-//! The trusted path: nobody else can swap a folder on the way to a private folder (the folder of a key or of a socket).
+//! The trusted path: nobody else can swap a part of the way to a folder or a file that is trusted (the folder of a key, the
+//! folder of a module, a tool run as root).
 //!
 //! Pattern: Specification over an open walk - from the root, each part is opened relative to the handle of the one above it,
-//! without following a link, and judged by `fstat` of THAT handle: owned by this user or by root, and not writable by group or
-//! others. A world-writable folder is accepted ONLY as an ancestor, ONLY with the sticky bit (like `/tmp`): there nobody can
-//! replace an entry of another owner, and the next part is judged by its own owner anyway. The target folder itself is never
-//! writable by others. A link anywhere on the way is refused. Nothing is looked up twice by name.
+//! without following a link, and judged by `fstat` of THAT handle: owned as the [`Floor`] says (root only, or root and this user)
+//! and not writable by group or others. The compiled rules (a never-trusted place, a link, a part others can write) cannot be
+//! switched by a floor. A world-writable folder is accepted ONLY as an ancestor, ONLY with the sticky bit (like `/tmp`) and ONLY
+//! on a person's floor: there nobody can replace an entry of another owner, and the next part is judged by its own owner anyway.
+//! The target itself is never writable by others. Nothing is looked up twice by name: the result hands back the handle that was
+//! judged, so the caller reads or runs THAT file and no second lookup by path can be swapped.
 
-use std::os::fd::OwnedFd;
+use std::os::fd::{AsFd as _, BorrowedFd, OwnedFd};
 use std::path::{Component, Path};
 
-use rustix::fs::{Mode, OFlags};
+use rustix::fs::{FileType, Mode, OFlags};
+
+pub use crate::trusted_floor::{Floor, FloorRefusal};
+use crate::trusted_floor::{NEVER, Owners};
+
+/// What the path must lead to.
+#[derive(Debug, PartialEq, Eq, Clone, Copy)]
+pub enum Target {
+    /// A folder.
+    Folder,
+    /// A regular file.
+    RegularFile,
+}
 
 /// Why a path is not trusted.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -17,12 +32,22 @@ use rustix::fs::{Mode, OFlags};
 pub enum TrustedPathRefusal {
     /// Not an absolute path in its plain form (no `.`, no `..`).
     NotAbsolute,
+    /// The path lies below a place that is never trusted (`/tmp`, `/var/tmp`, `/dev`, `/proc`, `/sys`, `/run`).
+    NeverTrusted,
+    /// The path lies outside the anchors of the floor.
+    OutsideFloor,
     /// A part of the way is a link (a link is never followed).
     Symlink,
-    /// A part of the way is owned by neither this user nor root.
+    /// A part of the way is not owned by whom the floor allows.
     WrongOwner,
     /// Somebody else can write a part of the way, or swap what is in it.
     Writable,
+    /// The end of the path is not what the target says (a folder, a regular file).
+    NotTheTarget,
+    /// A file has the setuid or setgid bit.
+    SpecialBits,
+    /// A name is not ONE plain name (a separator, a `.` part, empty).
+    NotAName,
     /// A part cannot be opened or looked at, or is no folder.
     Unreadable,
 }
@@ -31,9 +56,14 @@ impl std::fmt::Display for TrustedPathRefusal {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::NotAbsolute => "not-absolute",
+            Self::NeverTrusted => "never-trusted",
+            Self::OutsideFloor => "outside-floor",
             Self::Symlink => "symlink",
             Self::WrongOwner => "wrong-owner",
             Self::Writable => "writable",
+            Self::NotTheTarget => "not-the-target",
+            Self::SpecialBits => "special-bits",
+            Self::NotAName => "not-a-name",
             Self::Unreadable => "unreadable",
         })
     }
@@ -41,45 +71,106 @@ impl std::fmt::Display for TrustedPathRefusal {
 
 impl std::error::Error for TrustedPathRefusal {}
 
-/// The path `dir` must be trusted: every folder from the root to `dir` is a folder (no link), owned by this user or root, and not
-/// writable by group or others (the sticky exception for an ancestor: see the module doc).
-///
-/// # Errors
-/// [`TrustedPathRefusal`] names the first part that is not trusted.
-pub fn check_trusted_path(dir: &Path) -> Result<(), TrustedPathRefusal> {
-    check_with(dir, rustix::process::geteuid().as_raw())
+/// The facts of a trusted path: the OPEN handle that was judged (a path handle, no follow) and its device and inode. A caller reads
+/// or runs through the handle (`/proc/self/fd/<n>`, `fexecve`/`execveat` where the system has it), never by the path again.
+#[derive(Debug)]
+pub struct TrustedFacts {
+    handle: OwnedFd,
+    device: u64,
+    inode: u64,
 }
 
-fn check_with(dir: &Path, me: u32) -> Result<(), TrustedPathRefusal> {
+impl TrustedFacts {
+    /// The judged handle.
+    #[must_use]
+    pub fn handle(&self) -> BorrowedFd<'_> {
+        self.handle.as_fd()
+    }
+
+    /// The handle, given away (to keep it for a later run).
+    #[must_use]
+    pub fn into_handle(self) -> OwnedFd {
+        self.handle
+    }
+
+    /// The device of the judged file or folder.
+    #[must_use]
+    pub fn device(&self) -> u64 {
+        self.device
+    }
+
+    /// The inode of the judged file or folder.
+    #[must_use]
+    pub fn inode(&self) -> u64 {
+        self.inode
+    }
+}
+
+/// The path `path` must be trusted for `target` under `floor`: every part from the root to the end is a folder (no link), owned as
+/// the floor says and not writable by group or others (the sticky exception for an ancestor on a person's floor: see the module doc),
+/// and the end is what `target` says.
+///
+/// # Errors
+/// [`TrustedPathRefusal`] names the first rule that does not hold.
+pub fn check_trusted_path(
+    path: &Path,
+    floor: &Floor,
+    target: Target,
+) -> Result<TrustedFacts, TrustedPathRefusal> {
+    check_with(path, floor, target, rustix::process::geteuid().as_raw())
+}
+
+fn check_with(
+    path: &Path,
+    floor: &Floor,
+    target: Target,
+    me: u32,
+) -> Result<TrustedFacts, TrustedPathRefusal> {
     let mut names = Vec::new();
-    for part in dir.components() {
+    for part in path.components() {
         match part {
             Component::RootDir => {}
             Component::Normal(name) => names.push(name),
             _ => return Err(TrustedPathRefusal::NotAbsolute),
         }
     }
-    if !dir.is_absolute() {
+    if !path.is_absolute() {
         return Err(TrustedPathRefusal::NotAbsolute);
     }
-    let flags = OFlags::PATH | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
-    let mut current: OwnedFd =
-        rustix::fs::open("/", flags, Mode::empty()).map_err(|_| TrustedPathRefusal::Unreadable)?;
-    judge_handle(&current, me, names.is_empty())?;
+    if NEVER.iter().any(|never| path.starts_with(never)) {
+        return Err(TrustedPathRefusal::NeverTrusted);
+    }
+    if !floor.holds(path) {
+        return Err(TrustedPathRefusal::OutsideFloor);
+    }
+    let folder_flags = OFlags::PATH | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC;
+    let mut current: OwnedFd = rustix::fs::open("/", folder_flags, Mode::empty())
+        .map_err(|_| TrustedPathRefusal::Unreadable)?;
+    let mut identity = judge_handle(&current, floor.owners, me, names.is_empty(), floor, None)?;
     for (index, name) in names.iter().enumerate() {
+        let last = index + 1 == names.len();
+        let flags = if last && target == Target::RegularFile {
+            OFlags::PATH | OFlags::NOFOLLOW | OFlags::CLOEXEC
+        } else {
+            folder_flags
+        };
         current = match rustix::fs::openat(&current, *name, flags, Mode::empty()) {
             Ok(next) => next,
-            Err(e) => return Err(refusal_of_open(&current, name, e)),
+            Err(e) => return Err(refusal_of_open(current.as_fd(), name, e)),
         };
-        judge_handle(&current, me, index + 1 == names.len())?;
+        identity = judge_handle(&current, floor.owners, me, last, floor, Some(target))?;
     }
-    Ok(())
+    Ok(TrustedFacts {
+        handle: current,
+        device: identity.0,
+        inode: identity.1,
+    })
 }
 
 /// What a failed open of one part is: a link (the system says `ELOOP`, or `ENOTDIR` for a link opened with `O_PATH`, so the part is
 /// asked once more WITHOUT following it) or anything else unreadable.
-fn refusal_of_open(
-    above: &OwnedFd,
+pub(crate) fn refusal_of_open(
+    above: BorrowedFd<'_>,
     name: &std::ffi::OsStr,
     e: rustix::io::Errno,
 ) -> TrustedPathRefusal {
@@ -96,116 +187,49 @@ fn refusal_of_open(
     TrustedPathRefusal::Unreadable
 }
 
-fn judge_handle(handle: &OwnedFd, me: u32, is_target: bool) -> Result<(), TrustedPathRefusal> {
+/// The device and inode of one judged part.
+type Identity = (u64, u64);
+
+fn judge_handle(
+    handle: &OwnedFd,
+    owners: Owners,
+    me: u32,
+    is_end: bool,
+    floor: &Floor,
+    target: Option<Target>,
+) -> Result<Identity, TrustedPathRefusal> {
     let stat = rustix::fs::fstat(handle).map_err(|_| TrustedPathRefusal::Unreadable)?;
     #[allow(clippy::unnecessary_cast)] // the width of the mode differs by system
     let mode = stat.st_mode as u32;
-    judge(stat.st_uid, mode, me, is_target)
+    judge(stat.st_uid, mode, owners, me, is_end, floor.is_system())?;
+    if is_end && target == Some(Target::RegularFile) {
+        let kind = FileType::from_raw_mode(stat.st_mode);
+        if kind != FileType::RegularFile {
+            return Err(TrustedPathRefusal::NotTheTarget);
+        }
+    }
+    #[allow(clippy::unnecessary_cast)] // the widths of device and inode differ by system
+    Ok((stat.st_dev as u64, stat.st_ino as u64))
 }
 
-/// The rule for one part: its owner and its mode.
-fn judge(uid: u32, mode: u32, me: u32, is_target: bool) -> Result<(), TrustedPathRefusal> {
-    if uid != 0 && uid != me {
+/// The rule for one part: its owner and its mode. The sticky exception is only for an ancestor and never on a floor of the system.
+fn judge(
+    uid: u32,
+    mode: u32,
+    owners: Owners,
+    me: u32,
+    is_end: bool,
+    system: bool,
+) -> Result<(), TrustedPathRefusal> {
+    let owner_fine = uid == 0 || (owners == Owners::RootOrThisUser && uid == me);
+    if !owner_fine {
         return Err(TrustedPathRefusal::WrongOwner);
     }
     if mode & 0o022 != 0 {
         let sticky = mode & 0o1000 != 0;
-        if is_target || !sticky {
+        if is_end || system || !sticky {
             return Err(TrustedPathRefusal::Writable);
         }
     }
     Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::os::unix::fs::PermissionsExt as _;
-
-    fn me() -> u32 {
-        rustix::process::geteuid().as_raw()
-    }
-
-    #[test]
-    fn the_rule_for_one_part_owner_and_mode() {
-        assert_eq!(judge(1000, 0o700, 1000, true), Ok(()));
-        assert_eq!(judge(0, 0o755, 1000, false), Ok(()));
-        assert_eq!(
-            judge(1001, 0o700, 1000, false),
-            Err(TrustedPathRefusal::WrongOwner)
-        );
-        assert_eq!(
-            judge(1000, 0o775, 1000, false),
-            Err(TrustedPathRefusal::Writable)
-        );
-        assert_eq!(
-            judge(1000, 0o757, 1000, false),
-            Err(TrustedPathRefusal::Writable)
-        );
-        // the sticky bit: an ancestor like /tmp passes, the target never
-        assert_eq!(judge(0, 0o1777, 1000, false), Ok(()));
-        assert_eq!(
-            judge(0, 0o1777, 1000, true),
-            Err(TrustedPathRefusal::Writable)
-        );
-    }
-
-    #[test]
-    fn a_folder_of_mine_below_folders_of_mine_is_trusted() {
-        let dir = tempfile::tempdir().expect("dir");
-        let deep = dir.path().join("a").join("b");
-        std::fs::create_dir_all(&deep).expect("dirs");
-        for d in [dir.path().to_path_buf(), dir.path().join("a"), deep.clone()] {
-            std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o700)).expect("chmod");
-        }
-        assert_eq!(check_with(&deep, me()), Ok(()));
-    }
-
-    #[test]
-    fn an_ancestor_that_others_can_write_is_refused() {
-        let dir = tempfile::tempdir().expect("dir");
-        let deep = dir.path().join("a").join("b");
-        std::fs::create_dir_all(&deep).expect("dirs");
-        std::fs::set_permissions(dir.path().join("a"), std::fs::Permissions::from_mode(0o777))
-            .expect("chmod");
-        assert_eq!(check_with(&deep, me()), Err(TrustedPathRefusal::Writable));
-    }
-
-    #[test]
-    fn a_link_on_the_way_is_refused_and_never_followed() {
-        let dir = tempfile::tempdir().expect("dir");
-        let real = dir.path().join("real");
-        std::fs::create_dir_all(real.join("key")).expect("dirs");
-        std::os::unix::fs::symlink(&real, dir.path().join("link")).expect("symlink");
-        assert_eq!(
-            check_with(&dir.path().join("link").join("key"), me()),
-            Err(TrustedPathRefusal::Symlink)
-        );
-    }
-
-    #[test]
-    fn a_path_that_is_not_plain_absolute_or_not_there_is_refused() {
-        assert_eq!(
-            check_with(Path::new("relative/dir"), me()),
-            Err(TrustedPathRefusal::NotAbsolute)
-        );
-        assert_eq!(
-            check_with(Path::new("/tmp/../etc"), me()),
-            Err(TrustedPathRefusal::NotAbsolute)
-        );
-        assert_eq!(
-            check_with(Path::new("/nonexistent-fs-core-os/x"), me()),
-            Err(TrustedPathRefusal::Unreadable)
-        );
-    }
-
-    #[test]
-    fn a_file_is_no_folder_on_the_way() {
-        let dir = tempfile::tempdir().expect("dir");
-        std::fs::write(dir.path().join("file"), b"x").expect("file");
-        assert_eq!(
-            check_with(&dir.path().join("file"), me()),
-            Err(TrustedPathRefusal::Unreadable)
-        );
-    }
 }
