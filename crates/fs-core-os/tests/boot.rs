@@ -9,14 +9,15 @@ use fs_core_time::TicksSource as _;
 
 #[test]
 fn the_boot_id_is_a_checked_name_and_stays_the_same() {
-    let first = BootClock.boot().expect("a boot id");
-    assert_eq!(BootClock.boot(), Some(first));
+    let (first, _) = BootClock.read().expect("a boot id");
+    let (second, _) = BootClock.read().expect("a boot id");
+    assert_eq!(first, second);
 }
 
 #[test]
 fn the_ticks_never_go_back() {
-    let a = BootClock.now().expect("ticks");
-    let b = BootClock.now().expect("ticks");
+    let (_, a) = BootClock.read().expect("ticks");
+    let (_, b) = BootClock.read().expect("ticks");
     assert!(b >= a);
     assert!(a.elapsed().as_nanos() > 0);
 }
