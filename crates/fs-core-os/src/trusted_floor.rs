@@ -8,6 +8,7 @@
 
 use std::path::{Component, Path, PathBuf};
 
+use crate::parts::SYSTEM_DATA;
 use crate::trusted_path::{Target, TrustedPathRefusal, check_trusted_path};
 
 /// Places that are never trusted, whatever a floor says: where others put files, and the system's virtual folders. The person's
@@ -16,8 +17,9 @@ pub(crate) const NEVER: &[&str] = &[
     "/tmp", "/var/tmp", "/dev", "/proc", "/sys", "/run", "/mnt", "/media",
 ];
 
-/// The compiled set a system floor's anchors must lie in: where a tool that is run as root may live.
-pub(crate) const SYSTEM_SET: &[&str] = &["/usr/bin", "/usr/sbin", "/usr/libexec"];
+/// The compiled set a system floor's anchors must lie in: where a tool that is run as root may live, and the ONE place of
+/// package-owned data ([`SYSTEM_DATA`]). Which program may run is decided by the closed list of the node, never by this set.
+pub(crate) const SYSTEM_SET: &[&str] = &["/usr/bin", "/usr/sbin", "/usr/libexec", SYSTEM_DATA];
 
 /// Who may own a part of the way.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

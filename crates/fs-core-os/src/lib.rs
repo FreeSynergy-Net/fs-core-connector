@@ -66,7 +66,7 @@ pub use parts::{
     BootClockPart, Duplex, ElevatedCommand, FileHandlePart, ImageIdentity, Install, Judged,
     KeyFilePart, Link, LinkKind, LinkPart, ModuleFolder, ModuleFolderPart, PACKAGED_MODULES,
     PackageSystemPart, PathFloor, PathTarget, PeerPart, PlacesPart, PlanId, PrivateFolder,
-    PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, ToolIdentity,
+    PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, SYSTEM_DATA, ToolIdentity,
     TrustedPathPart, TrustedProgramPart, TrustedTool,
 };
 pub use random::random;

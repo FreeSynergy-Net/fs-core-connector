@@ -112,6 +112,20 @@ fn a_tool_outside_the_anchors_or_below_a_never_place_is_refused() {
 }
 
 #[test]
+fn the_one_place_of_system_data_lies_in_the_system_set_next_to_the_tools() {
+    use crate::SYSTEM_DATA;
+    assert_eq!(SYSTEM_DATA, "/usr/share/freesynergy");
+    // the place and a folder below it are inside the compiled set: the only refusal can be that they do not exist on this host
+    for place in [SYSTEM_DATA, "/usr/share/freesynergy/trusted-keys"] {
+        assert_ne!(
+            Floor::system(&[PathBuf::from(place)]).err(),
+            Some(FloorRefusal::OutsideSystemSet),
+            "{place}"
+        );
+    }
+}
+
+#[test]
 fn the_one_place_of_packaged_modules_lies_in_the_system_set_and_others_do_not() {
     use crate::PACKAGED_MODULES;
     // the place is below the compiled set: the only refusal can be that it does not exist on this host
@@ -120,7 +134,9 @@ fn the_one_place_of_packaged_modules_lies_in_the_system_set_and_others_do_not() 
         Some(FloorRefusal::OutsideSystemSet)
     );
     for outside in [
-        "/usr/share/freesynergy/modules",
+        "/usr/share/freesynergyevil",
+        "/usr/share/other",
+        "/etc/freesynergy",
         "/usr/lib/freesynergy/modules",
         "/opt/x",
     ] {

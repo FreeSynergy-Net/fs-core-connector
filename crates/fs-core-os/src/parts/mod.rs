@@ -14,7 +14,7 @@ mod programs;
 
 pub use files::{
     FileHandlePart, Install, Judged, KeyFilePart, ModuleFolder, ModuleFolderPart, PACKAGED_MODULES,
-    PathFloor, PathTarget, PrivateFolder, PrivateFolderPart, TrustedPathPart,
+    PathFloor, PathTarget, PrivateFolder, PrivateFolderPart, SYSTEM_DATA, TrustedPathPart,
 };
 pub use identity::{BootClockPart, Duplex, ImageIdentity, Link, PeerPart, ProcessImagePart};
 pub use open::{LinkKind, LinkPart, PackageSystemPart, PlacesPart, ProcessesPart};

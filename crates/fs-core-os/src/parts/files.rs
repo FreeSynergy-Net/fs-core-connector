@@ -16,6 +16,11 @@ use crate::sealed::Sealed;
 /// The ONE place where packaged module folders live: below the compiled system set, so no other set is widened for them.
 pub const PACKAGED_MODULES: &str = "/usr/libexec/freesynergy/modules";
 
+/// The ONE place where package-owned DATA of the system lives (the trusted keys of the door and the like): root owns every part of the
+/// way, and it is the only data folder a system floor accepts next to the folders of the tools. A caller passes this constant and no
+/// other data folder.
+pub const SYSTEM_DATA: &str = "/usr/share/freesynergy";
+
 /// A folder that is private to this person, held open. Only a node makes one, from a handle it judged: no field is public, so no
 /// other crate can build one from a handle of its own.
 ///
