@@ -7,7 +7,7 @@ use std::os::unix::net::UnixStream;
 use fs_core_contract::{ConnectionId, PeerFacts};
 use fs_core_os::PeerError;
 
-use crate::ConnectionFacts;
+use crate::{Accepted, ConnectionFacts};
 
 /// How the peer of a socket is measured and judged. The real one is [`RealPeers`].
 pub trait PeerLookup {
@@ -45,13 +45,6 @@ pub enum AcceptRefused {
     OtherUser,
     /// The system gave no random bytes for the id.
     NoRandom,
-}
-
-/// An accepted connection: what THIS host knows about it from its own socket.
-#[derive(Clone, Copy, Debug)]
-pub struct Accepted {
-    /// The facts the stamp of every message of this connection must match.
-    pub facts: ConnectionFacts,
 }
 
 /// Accepts a connection: measures the peer, refuses a peer of another user, makes the 128-bit id.

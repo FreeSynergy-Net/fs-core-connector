@@ -25,6 +25,13 @@ pub struct ConnectionFacts {
     pub peer: PeerFacts,
 }
 
+/// An accepted connection: what THIS host knows about it from its own socket (plain data, so the serve loop is the same on every system; only `accept` needs Unix).
+#[derive(Clone, Copy, Debug)]
+pub struct Accepted {
+    /// The facts the stamp of every message of this connection must match.
+    pub facts: ConnectionFacts,
+}
+
 /// Checks the stamp of ONE message of ONE connection.
 pub trait Checker {
     /// What a call becomes when its stamp held. Only the checker can make one; a handler asks for nothing else.

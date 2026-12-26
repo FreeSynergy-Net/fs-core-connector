@@ -28,8 +28,8 @@ mod message;
 mod serve;
 
 #[cfg(unix)]
-pub use accept::{AcceptRefused, Accepted, PeerLookup, RealPeers, accept};
-pub use check::{Checker, ConnectionFacts, Signed};
+pub use accept::{AcceptRefused, PeerLookup, RealPeers, accept};
+pub use check::{Accepted, Checker, ConnectionFacts, Signed};
 pub use client::{CallError, Client};
 pub use hello::Hello;
 pub use message::{Message, REFUSED_REPLY};
