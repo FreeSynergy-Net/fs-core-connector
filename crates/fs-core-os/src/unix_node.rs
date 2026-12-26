@@ -12,6 +12,7 @@ use std::path::Path;
 use rustix::fs::{FileType, Mode, OFlags};
 
 use crate::away::{Answer, Refusal, RefusedReason};
+use crate::key_sweep::{NAME_MAX, PARTIAL, sweep};
 use crate::parts::{KeyFilePart, LinkKind, LinkPart, PrivateFolder, PrivateFolderPart};
 use crate::private_dir::{PrivateDirRefusal, open_private_dir};
 use crate::sealed::Sealed;
@@ -93,14 +94,15 @@ fn make_key(folder: &PrivateFolder, temp: &OsStr, name: &OsStr, bytes: &[u8]) ->
 impl KeyFilePart for UnixNode {
     fn write_key(&self, folder: &PrivateFolder, name: &OsStr, bytes: &[u8]) -> Answer<()> {
         plain_name(name)?;
-        if bytes.is_empty() || bytes.len() > KEY_FILE_MAX {
+        sweep(folder, name);
+        if bytes.is_empty() || bytes.len() > KEY_FILE_MAX || name.len() > NAME_MAX {
             return Err(refused(RefusedReason::TooLarge));
         }
         let mut suffix = [0_u8; 8];
         crate::random(&mut suffix)?;
         // a temporary name in the same folder: the final name never holds half a key, and a leftover temp is never a key
         let temp = format!(
-            "{}.partial-{:016x}",
+            "{}{PARTIAL}{:016x}",
             name.to_string_lossy(),
             u64::from_ne_bytes(suffix)
         );
@@ -119,6 +121,8 @@ impl KeyFilePart for UnixNode {
 
     fn read_key(&self, folder: &PrivateFolder, name: &OsStr) -> Answer<Vec<u8>> {
         plain_name(name)?;
+        // a crash between the link and the removal of the temporary name leaves two links: sweep that state before the check
+        sweep(folder, name);
         let handle = rustix::fs::openat(
             folder.handle(),
             name,

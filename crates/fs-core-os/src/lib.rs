@@ -22,6 +22,8 @@ mod boot;
 pub mod fake;
 mod handle;
 #[cfg(unix)]
+mod key_sweep;
+#[cfg(unix)]
 mod link_unix;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 mod linux_node;

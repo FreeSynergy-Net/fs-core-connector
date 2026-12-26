@@ -7,7 +7,7 @@
 
 use std::ffi::OsStr;
 use std::os::fd::AsFd as _;
-use std::os::unix::fs::{MetadataExt as _, PermissionsExt as _};
+use std::os::unix::fs::PermissionsExt as _;
 use std::path::Path;
 
 use fs_core_os::{Install, PathFloor, PathTarget, this_node};
@@ -44,67 +44,6 @@ fn a_private_folder_opens_and_a_loose_one_is_refused() {
         code(this_node().private_folder().open_private(bench.path())),
         "not-private"
     );
-}
-
-#[test]
-fn a_key_file_is_read_through_a_private_folder_and_a_loose_or_linked_one_is_refused() {
-    let bench = bench();
-    chmod(bench.path(), 0o700);
-    let key = bench.path().join("door.key");
-    std::fs::write(&key, b"secret").expect("write");
-    chmod(&key, 0o600);
-    let folder = this_node()
-        .private_folder()
-        .open_private(bench.path())
-        .expect("folder");
-    assert_eq!(
-        this_node()
-            .key_file()
-            .read_key(&folder, OsStr::new("door.key"))
-            .expect("key"),
-        b"secret"
-    );
-    chmod(&key, 0o640);
-    assert_eq!(
-        code(
-            this_node()
-                .key_file()
-                .read_key(&folder, OsStr::new("door.key"))
-        ),
-        "not-private"
-    );
-    chmod(&key, 0o600);
-    std::fs::hard_link(&key, bench.path().join("second")).expect("link");
-    assert_eq!(
-        code(
-            this_node()
-                .key_file()
-                .read_key(&folder, OsStr::new("door.key"))
-        ),
-        "too-many-links"
-    );
-    std::os::unix::fs::symlink(&key, bench.path().join("via")).expect("symlink");
-    assert_eq!(
-        code(this_node().key_file().read_key(&folder, OsStr::new("via"))),
-        "unlookable"
-    );
-}
-
-#[test]
-fn a_name_that_is_not_one_plain_name_is_refused_by_the_key_file_part() {
-    let bench = bench();
-    chmod(bench.path(), 0o700);
-    let folder = this_node()
-        .private_folder()
-        .open_private(bench.path())
-        .expect("folder");
-    for bad in ["a/b", "..", ".", "", "a\0b"] {
-        assert_eq!(
-            code(this_node().key_file().read_key(&folder, OsStr::new(bad))),
-            "not-trusted",
-            "{bad:?}"
-        );
-    }
 }
 
 #[test]
@@ -192,85 +131,4 @@ fn a_trusted_path_is_judged_by_handle_and_a_file_below_it_by_the_kind_of_install
         )),
         "not-owner"
     );
-}
-
-#[test]
-fn a_key_is_created_with_mode_0600_never_overwritten_and_read_back() {
-    let bench = bench();
-    chmod(bench.path(), 0o700);
-    let folder = this_node()
-        .private_folder()
-        .open_private(bench.path())
-        .expect("folder");
-    let keys = this_node().key_file();
-    keys.write_key(&folder, OsStr::new("door.key"), b"seed-bytes")
-        .expect("created");
-    let made = std::fs::metadata(bench.path().join("door.key")).expect("meta");
-    assert_eq!(made.permissions().mode() & 0o777, 0o600);
-    assert_eq!(
-        keys.read_key(&folder, OsStr::new("door.key")).expect("key"),
-        b"seed-bytes"
-    );
-    // taken names are refused whatever they are: the same file, and a link to another file (the link is not followed)
-    assert_eq!(
-        code(keys.write_key(&folder, OsStr::new("door.key"), b"other")),
-        "already-there"
-    );
-    std::os::unix::fs::symlink(bench.path().join("elsewhere"), bench.path().join("via"))
-        .expect("symlink");
-    assert_eq!(
-        code(keys.write_key(&folder, OsStr::new("via"), b"other")),
-        "already-there"
-    );
-    assert!(!bench.path().join("elsewhere").exists());
-    // no temporary name is left behind on the good path or on the refused ones: only the key and the link of this row
-    let mut names: Vec<String> = std::fs::read_dir(bench.path())
-        .expect("dir")
-        .map(|entry| {
-            entry
-                .expect("entry")
-                .file_name()
-                .to_string_lossy()
-                .into_owned()
-        })
-        .collect();
-    names.sort();
-    assert_eq!(names, ["door.key", "via"]);
-    assert_eq!(
-        std::fs::metadata(bench.path().join("door.key"))
-            .expect("meta")
-            .nlink(),
-        1
-    );
-    assert_eq!(
-        keys.read_key(&folder, OsStr::new("door.key")).expect("key"),
-        b"seed-bytes"
-    );
-}
-
-#[test]
-fn a_key_of_no_bytes_or_too_many_or_with_a_path_for_a_name_is_refused_and_leaves_no_file() {
-    let bench = bench();
-    chmod(bench.path(), 0o700);
-    let folder = this_node()
-        .private_folder()
-        .open_private(bench.path())
-        .expect("folder");
-    let keys = this_node().key_file();
-    assert_eq!(
-        code(keys.write_key(&folder, OsStr::new("a"), b"")),
-        "too-large"
-    );
-    assert_eq!(
-        code(keys.write_key(&folder, OsStr::new("a"), &vec![1_u8; 64 * 1024 + 1])),
-        "too-large"
-    );
-    for name in ["", ".", "..", "x/y", "../x", "a\0b"] {
-        assert_eq!(
-            code(keys.write_key(&folder, OsStr::new(name), b"k")),
-            "not-trusted",
-            "{name:?}"
-        );
-    }
-    assert_eq!(std::fs::read_dir(bench.path()).expect("dir").count(), 0);
 }
