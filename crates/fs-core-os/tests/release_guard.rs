@@ -2,14 +2,16 @@
 //! and the OS crate must NOT compile in a release build with `--cfg fs_core_os_fake`, and the refusal comes from the guard, not from
 //! another error.
 //!
-//! Pattern: Build probe - runs `cargo check --release` on the workspace with the cfg in a scratch target folder and reads the refusal.
+//! Pattern: Build probe - runs `cargo check --release` on the workspace with the cfg in a scratch target folder (under
+//! `CARGO_TARGET_TMPDIR`, the build folder of the test run, never `/tmp`) and reads the refusal.
 
 use std::path::PathBuf;
 use std::process::Command;
 
 fn probe(package: &str) -> (bool, String) {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let scratch = tempfile::tempdir().expect("scratch target folder");
+    // the scratch target folder lies under CARGO_TARGET_TMPDIR (the build folder of this test run), never under /tmp, which is RAM
+    let scratch = tempfile::tempdir_in(env!("CARGO_TARGET_TMPDIR")).expect("scratch target folder");
     let output = Command::new(env!("CARGO"))
         .current_dir(&root)
         .args([
