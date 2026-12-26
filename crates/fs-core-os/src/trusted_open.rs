@@ -12,14 +12,7 @@ use rustix::fs::{FileType, Mode, OFlags};
 
 use crate::trusted_path::{Target, TrustedFacts, TrustedPathRefusal, refusal_of_open};
 
-/// The kind of install a module folder comes from: it says who may own it.
-#[derive(Debug, PartialEq, Eq, Clone, Copy)]
-pub enum Install {
-    /// Put there by the package manager: owned by root.
-    Packaged,
-    /// The person's own install: owned by this user (and nobody else, root included).
-    Unpackaged,
-}
+pub use crate::parts::Install;
 
 /// Judges ONE open handle (a folder or a file that the caller opened without following a link): its owner by the kind of install, no
 /// write for group or others, no setuid or setgid bit on a file, and the kind `target`. It walks nothing, so it is crate-private: the

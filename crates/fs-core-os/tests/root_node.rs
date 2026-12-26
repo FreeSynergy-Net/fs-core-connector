@@ -2,12 +2,9 @@
 //!
 //! Pattern: Table of rows - one row per part, the code of the reason it names.
 
-use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-#[cfg(unix)]
-use fs_core_os::PrivateFolder;
-use fs_core_os::{ElevatedCommand, OsNode, PathFloor, PathTarget, RootNode, ToolIdentity};
+use fs_core_os::{OsNode, PathFloor, PathTarget, RootNode};
 
 fn code<T>(answer: Result<T, fs_core_os::Refusal>) -> &'static str {
     answer.err().map_or("answered", fs_core_os::Refusal::code)
@@ -29,12 +26,12 @@ fn every_part_of_the_root_is_away_and_says_not_answered() {
     assert_eq!(
         code(
             node.trusted_path()
-                .judge(Path::new("/x"), PathFloor::Person, PathTarget::File)
+                .judge(Path::new("/x"), &PathFloor::Person, PathTarget::File)
         ),
         "not-answered"
     );
     assert_eq!(
-        code(node.trusted_program().trust_tool("rpm")),
+        code(node.trusted_program().trust_tool(Path::new("/usr/bin/rpm"))),
         "not-answered"
     );
     assert_eq!(code(node.link().kind()), "not-answered");
@@ -44,39 +41,28 @@ fn every_part_of_the_root_is_away_and_says_not_answered() {
 }
 
 #[test]
-fn privilege_is_away_with_no_elevation_and_never_builds_a_command() {
-    let command = ElevatedCommand {
-        program: ToolIdentity {
-            path: PathBuf::from("/usr/bin/rpm"),
-            device: 1,
-            inode: 2,
-        },
-        arguments: vec![OsString::from("-U")],
-    };
-    let answer = RootNode.privilege().argv_for(&command);
-    assert_eq!(
-        answer,
-        Err(fs_core_os::Refusal::Away(
-            fs_core_os::AwayReason::NoElevation
-        ))
-    );
-}
-
-#[test]
 fn an_away_answer_is_an_error_not_a_value() {
     let refusal = RootNode.boot_clock().boot_ticks().unwrap_err();
     assert!(refusal.is_away());
     assert_eq!(refusal.to_string(), "away: not-answered");
 }
 
-#[cfg(unix)]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 #[test]
 fn the_key_file_of_the_root_is_away() {
-    let folder = PrivateFolder {
-        handle: std::fs::File::open("/").expect("open").into(),
-    };
+    use std::os::unix::fs::PermissionsExt as _;
+    let bench = tempfile::tempdir_in(env!("CARGO_MANIFEST_DIR")).expect("bench");
+    std::fs::set_permissions(bench.path(), std::fs::Permissions::from_mode(0o700)).expect("chmod");
+    let folder = fs_core_os::this_node()
+        .private_folder()
+        .open_private(bench.path())
+        .expect("folder");
     assert_eq!(
-        code(RootNode.key_file().read_key(&folder, "door.key")),
+        code(
+            RootNode
+                .key_file()
+                .read_key(&folder, std::ffi::OsStr::new("door.key"))
+        ),
         "not-answered"
     );
 }

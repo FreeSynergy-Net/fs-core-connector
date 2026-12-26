@@ -37,12 +37,12 @@ pub struct ModuleFolderFacts {
 }
 
 impl ModuleFolderFacts {
-    /// The judged folder.
-    #[must_use]
-    pub fn folder(&self) -> &TrustedFacts {
-        &self.folder
+    /// The judged folder and the judged file, taken apart.
+    pub(crate) fn into_parts(self) -> (TrustedFacts, OwnedFd) {
+        (self.folder, self.file)
     }
 
+    #[cfg(test)]
     /// The judged file (a path handle: read it through `/proc/self/fd/<n>` or open it by that, never by the path).
     #[must_use]
     pub fn file(&self) -> &OwnedFd {

@@ -9,7 +9,7 @@ use std::os::fd::AsFd as _;
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
-use fs_core_os::{
+use crate::{
     Floor, Install, ModuleFolderRefusal, Target, TrustedPathRefusal, check_module_folder,
     check_trusted_path, open_in_folder, reopen_for_read,
 };

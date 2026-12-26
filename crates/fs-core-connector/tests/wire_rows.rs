@@ -1,6 +1,6 @@
 //! Rows of the wire: frames, the hello, the call layout and the accept rules (the same-user refusals).
 
-#![cfg(unix)]
+#![cfg(all(unix, fs_core_os_fake))]
 
 mod support;
 
@@ -8,10 +8,10 @@ use std::io::Cursor;
 use std::os::unix::net::UnixStream;
 
 use fs_core_connector::frame::{FrameError, MAX_FRAME, read_frame, write_frame};
-use fs_core_connector::{AcceptRefused, Hello, Message, RealPeers, accept};
+use fs_core_connector::{AcceptRefused, Hello, Message, accept};
 use fs_core_contract::ConnectionId;
-use fs_core_os::PeerError;
-use support::{Fake, peer};
+use fs_core_os::{Refusal, RefusedReason};
+use support::{fake, peer};
 
 #[test]
 fn a_frame_round_trips_and_a_clean_end_is_closed() {
@@ -92,31 +92,27 @@ fn a_call_layout_is_strict() {
 fn a_peer_of_another_user_a_gone_peer_and_an_unmeasurable_peer_are_not_accepted() {
     let (socket, _other) = UnixStream::pair().unwrap();
     assert!(matches!(
-        accept(&socket, &Fake(Ok(peer()), false)),
+        accept(&socket, &fake(Ok(peer()), false)),
         Err(AcceptRefused::OtherUser)
     ));
     assert!(matches!(
-        accept(&socket, &Fake(Err(PeerError::Gone), true)),
+        accept(
+            &socket,
+            &fake(Err(Refusal::Refused(RefusedReason::Gone)), true)
+        ),
         Err(AcceptRefused::Unmeasurable)
     ));
-    assert!(accept(&socket, &Fake(Ok(peer()), true)).is_ok());
+    assert!(accept(&socket, &fake(Ok(peer()), true)).is_ok());
 }
 
 #[test]
 fn every_accepted_connection_has_its_own_random_id() {
     let (socket, _other) = UnixStream::pair().unwrap();
-    let fake = Fake(Ok(peer()), true);
-    let first = accept(&socket, &fake).unwrap().facts.connection;
-    let second = accept(&socket, &fake).unwrap().facts.connection;
+    let node = fake(Ok(peer()), true);
+    let first = accept(&socket, &node).unwrap().facts.connection;
+    let second = accept(&socket, &node).unwrap().facts.connection;
     assert_ne!(first, second);
     assert_ne!(first.as_bytes(), &[0; 16]);
-}
-
-#[test]
-fn a_real_socket_pair_of_this_user_is_accepted_with_the_facts_of_the_kernel() {
-    let (socket, _other) = UnixStream::pair().unwrap();
-    let accepted = accept(&socket, &RealPeers).unwrap();
-    assert_eq!(accepted.facts.peer.pid, std::process::id());
 }
 
 #[test]

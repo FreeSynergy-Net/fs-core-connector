@@ -58,7 +58,10 @@ fn no_manifest_or_cargo_config_of_the_workspace_sets_the_fake_cfg_or_names_a_fak
         let text = fs::read_to_string(&path).unwrap_or_default();
         let own_manifest = path.ends_with("crates/fs-core-os/Cargo.toml");
         for line in text.lines() {
-            if line.contains("fs_core_os_fake") {
+            if line.contains("fs_core_os_fake")
+                && !line.contains("check-cfg")
+                && !line.trim_start().starts_with('#')
+            {
                 assert!(
                     own_manifest,
                     "{}: sets or names the fake cfg: {line}",

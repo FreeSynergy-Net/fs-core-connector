@@ -5,10 +5,10 @@
 
 #![cfg(unix)]
 
-use std::os::unix::fs::PermissionsExt as _;
+use std::os::unix::fs::{MetadataExt as _, PermissionsExt as _};
 use std::path::{Path, PathBuf};
 
-use fs_core_os::{Floor, Target, TrustedPathRefusal, check_trusted_path};
+use crate::{Floor, Target, TrustedPathRefusal, check_trusted_path};
 
 fn bench() -> tempfile::TempDir {
     tempfile::tempdir_in(env!("CARGO_MANIFEST_DIR")).expect("a folder below the crate")
@@ -33,7 +33,6 @@ fn a_folder_of_mine_below_folders_of_mine_is_trusted_and_the_handle_comes_back()
     let (_dir, deep) = private_tree();
     let facts = check_trusted_path(&deep, &Floor::person(), Target::Folder).expect("trusted");
     let meta = std::fs::metadata(&deep).expect("meta");
-    use std::os::unix::fs::MetadataExt as _;
     assert_eq!((facts.device(), facts.inode()), (meta.dev(), meta.ino()));
 }
 
@@ -121,7 +120,6 @@ fn a_file_is_no_folder_and_a_folder_is_no_file() {
 #[test]
 fn the_handle_stays_the_judged_file_when_the_path_is_swapped_after_the_check() {
     use std::os::fd::AsFd as _;
-    use std::os::unix::fs::MetadataExt as _;
     let (_dir, deep) = private_tree();
     let file = deep.join("tool");
     std::fs::write(&file, b"judged").expect("file");

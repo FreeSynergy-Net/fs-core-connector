@@ -40,6 +40,7 @@ impl std::fmt::Display for PrivateDirRefusal {
 
 impl std::error::Error for PrivateDirRefusal {}
 
+#[cfg(test)]
 /// The folder `dir` must be a private folder of this user: a folder, the owner is the effective user, the mode is 0700.
 ///
 /// # Errors

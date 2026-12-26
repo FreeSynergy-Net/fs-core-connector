@@ -37,7 +37,7 @@ pub struct Link {
 impl Link {
     /// Wraps a stream a node made (crate-private: only nodes make a link).
     #[cfg_attr(
-        not(all(unix, fs_core_os_fake)),
+        not(unix),
         expect(
             dead_code,
             reason = "the unix node makes the first real link in the next head; the fake makes one now"
@@ -86,11 +86,21 @@ pub trait PeerPart: Sealed {
     fn peer_of(&self, _end: OsBorrowed<'_>) -> Answer<PeerFacts> {
         away(AwayReason::NotAnswered)
     }
+
+    /// True when the peer is the user this process runs as (the same-user rule).
+    ///
+    /// # Errors
+    /// `Away` when the family has no user ids.
+    fn is_same_user(&self, _peer: &PeerFacts) -> Answer<bool> {
+        away(AwayReason::NotAnswered)
+    }
 }
 
-/// The identity of the program image a process runs: device and inode of its executable.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The identity of the program image a process runs: the resolved path, device and inode of its executable.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ImageIdentity {
+    /// The resolved path of the program file.
+    pub path: std::path::PathBuf,
     /// The device of the executable.
     pub device: u64,
     /// The inode of the executable.

@@ -10,7 +10,8 @@
 //! [`TrustedProgram::recheck`] judges the path again right before the start and compares device and inode: a window stays and
 //! it is not hidden.
 
-use std::os::fd::{AsRawFd as _, BorrowedFd};
+#[cfg(test)]
+use std::os::fd::AsRawFd as _;
 use std::os::unix::fs::MetadataExt as _;
 use std::path::{Path, PathBuf};
 
@@ -89,6 +90,13 @@ pub enum ProgramRefusal {
     /// The path is not trusted, see the inner refusal.
     Path(TrustedPathRefusal),
     /// The file is no longer the one that was judged (device or inode differ).
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "only the test-side recheck builds it; the node compares itself"
+        )
+    )]
     Changed,
 }
 
@@ -97,6 +105,10 @@ pub enum ProgramRefusal {
 pub struct TrustedProgram {
     path: PathBuf,
     facts: TrustedFacts,
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "read only by the test-side recheck")
+    )]
     floor: Floor,
 }
 
@@ -150,17 +162,15 @@ pub fn trust_system_tool(
 }
 
 impl TrustedProgram {
+    /// The judged handle, taken out.
+    pub(crate) fn into_handle(self) -> std::os::fd::OwnedFd {
+        self.facts.into_handle()
+    }
+
     /// The path the program was judged at.
     #[must_use]
     pub fn path(&self) -> &Path {
         &self.path
-    }
-
-    /// The judged handle: the process that HOLDS it executes THIS file where the system has `fexecve` or `execveat`. A child process
-    /// (`sudo`) does not hold it: never hand the handle's number or [`proc_path`](Self::proc_path) to another program.
-    #[must_use]
-    pub fn handle(&self) -> BorrowedFd<'_> {
-        self.facts.handle()
     }
 
     /// The device of the judged file.
@@ -175,6 +185,7 @@ impl TrustedProgram {
         self.facts.inode()
     }
 
+    #[cfg(test)]
     /// The path of the kept handle (`/proc/self/fd/<n>`), on Linux and Android, for a call that stays in THIS process (open or read
     /// the judged file). It names a file in the table of this process only: handed to another program (`sudo`, a child) it names that
     /// program's own table, or nothing. A start through a child keeps [`path`](Self::path) plus [`recheck`](Self::recheck), with the
@@ -185,6 +196,7 @@ impl TrustedProgram {
             .then(|| PathBuf::from(format!("/proc/self/fd/{}", self.facts.handle().as_raw_fd())))
     }
 
+    #[cfg(test)]
     /// Judges the path again, from the root, right before a start that goes by path, and compares device and inode with the judged
     /// file (the window of a start by path stays and is named in the module doc).
     ///

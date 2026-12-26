@@ -1,6 +1,6 @@
 //! Rows of the serve loop: a call reaches the handler only with a verified stamp of THIS connection; every refusal is the same bytes.
 
-#![cfg(unix)]
+#![cfg(all(unix, fs_core_os_fake))]
 
 mod support;
 

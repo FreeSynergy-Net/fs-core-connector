@@ -21,53 +21,61 @@ pub mod fake;
 mod handle;
 #[cfg(unix)]
 mod link_unix;
-#[cfg(unix)]
+#[cfg(any(target_os = "linux", target_os = "android"))]
+mod linux_node;
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod module_folder;
 mod node;
+mod nodes;
 mod parts;
-#[cfg(unix)]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod peer;
 #[cfg(unix)]
 mod private_dir;
-#[cfg(unix)]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod process_image;
 mod random;
 mod sealed;
-#[cfg(unix)]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod trusted_floor;
-#[cfg(unix)]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod trusted_open;
-#[cfg(unix)]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod trusted_path;
-#[cfg(unix)]
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod trusted_program;
+#[cfg(unix)]
+mod unix_node;
 
 pub use away::{Answer, AwayReason, Refusal, RefusedReason, away};
 pub use boot::BootClock;
 pub use handle::{OsBorrowed, OsHandle};
-#[cfg(unix)]
-pub use module_folder::{ModuleFolderFacts, ModuleFolderRefusal, check_module_folder};
 pub use node::{OsNode, RootNode};
+#[cfg(unix)]
+pub use nodes::local_link;
+pub use nodes::this_node;
 pub use parts::{
-    BootClockPart, Duplex, ElevatedCommand, FileHandlePart, ImageIdentity, Judged, KeyFilePart,
-    Link, LinkKind, LinkPart, PackageSystemPart, PathFloor, PathTarget, PeerPart, PlacesPart,
-    PrivateFolder, PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, ToolIdentity,
-    TrustedPathPart, TrustedProgramPart,
+    BootClockPart, Duplex, ElevatedCommand, FileHandlePart, ImageIdentity, Install, Judged,
+    KeyFilePart, Link, LinkKind, LinkPart, ModuleFolder, ModuleFolderPart, PACKAGED_MODULES,
+    PackageSystemPart, PathFloor, PathTarget, PeerPart, PlacesPart, PrivateFolder,
+    PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, ToolIdentity,
+    TrustedPathPart, TrustedProgramPart, TrustedTool,
 };
-#[cfg(unix)]
-pub use peer::{PeerError, peer_facts, same_user};
-#[cfg(unix)]
-pub use private_dir::{PrivateDirRefusal, check_private_dir, open_private_dir};
-#[cfg(unix)]
-pub use process_image::{ProcessImage, ProcessImageError, process_image};
 pub use random::random;
-#[cfg(unix)]
-pub use trusted_floor::PACKAGED_MODULES;
-#[cfg(unix)]
-pub use trusted_open::{Install, open_in_folder, reopen_for_read};
-#[cfg(unix)]
-pub use trusted_path::{
-    Floor, FloorRefusal, Target, TrustedFacts, TrustedPathRefusal, check_trusted_path,
+
+#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
+use {
+    module_folder::{ModuleFolderRefusal, check_module_folder},
+    trusted_floor::{Floor, FloorRefusal},
+    trusted_open::{open_in_folder, reopen_for_read},
+    trusted_path::{Target, TrustedPathRefusal, check_trusted_path},
+    trusted_program::{ProgramRefusal, trust_system_tool},
 };
-#[cfg(unix)]
-pub use trusted_program::{ProgramRefusal, TrustedProgram, trust_system_tool};
+#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
+mod test_linux_node;
+#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
+mod test_module_folder;
+#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
+mod test_trusted_path;
+#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
+mod test_trusted_program;

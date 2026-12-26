@@ -6,6 +6,11 @@
 
 #[cfg(unix)]
 mod family {
+    /// Borrows an owned handle for one call.
+    pub fn borrowed(handle: &OsHandle) -> OsBorrowed<'_> {
+        std::os::fd::AsFd::as_fd(handle)
+    }
+
     /// An open handle this process owns.
     pub type OsHandle = std::os::fd::OwnedFd;
     /// An open handle someone else owns, borrowed for one call.
@@ -24,6 +29,12 @@ mod family {
     /// An open handle someone else owns: no value on this family.
     #[derive(Clone, Copy, Debug)]
     pub struct OsBorrowed<'a>(Infallible, PhantomData<&'a ()>);
+
+    /// Borrows an owned handle for one call: there is none on this family.
+    pub fn borrowed(handle: &OsHandle) -> OsBorrowed<'_> {
+        match handle.0 {}
+    }
 }
 
+pub(crate) use family::borrowed;
 pub use family::{OsBorrowed, OsHandle};

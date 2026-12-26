@@ -6,9 +6,9 @@
 //! environment variable, a setting or a flag.
 
 use crate::parts::{
-    BootClockPart, FileHandlePart, KeyFilePart, LinkPart, PackageSystemPart, PeerPart, PlacesPart,
-    PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, TrustedPathPart,
-    TrustedProgramPart,
+    BootClockPart, FileHandlePart, KeyFilePart, LinkPart, ModuleFolderPart, PackageSystemPart,
+    PeerPart, PlacesPart, PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart,
+    TrustedPathPart, TrustedProgramPart,
 };
 use crate::sealed::Sealed;
 
@@ -36,6 +36,8 @@ pub trait OsNode: Sealed {
     fn private_folder(&self) -> &dyn PrivateFolderPart;
     /// The file-handle part.
     fn file_handle(&self) -> &dyn FileHandlePart;
+    /// The module-folder part.
+    fn module_folder(&self) -> &dyn ModuleFolderPart;
     /// The privilege part.
     fn privilege(&self) -> &dyn PrivilegePart;
     /// The boot-clock part.
@@ -62,6 +64,7 @@ impl ProcessImagePart for RootNode {}
 impl KeyFilePart for RootNode {}
 impl PrivateFolderPart for RootNode {}
 impl FileHandlePart for RootNode {}
+impl ModuleFolderPart for RootNode {}
 impl PrivilegePart for RootNode {}
 impl BootClockPart for RootNode {}
 impl LinkPart for RootNode {}
@@ -92,6 +95,9 @@ impl OsNode for RootNode {
         self
     }
     fn file_handle(&self) -> &dyn FileHandlePart {
+        self
+    }
+    fn module_folder(&self) -> &dyn ModuleFolderPart {
         self
     }
     fn privilege(&self) -> &dyn PrivilegePart {

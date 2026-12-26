@@ -63,6 +63,8 @@ pub enum RefusedReason {
     Gone,
     /// The thing cannot be looked at.
     Unlookable,
+    /// The thing is larger than the bound of the part (a key file).
+    TooLarge,
     /// The thing is not on the trusted list.
     NotTrusted,
 }
@@ -80,6 +82,7 @@ impl RefusedReason {
             Self::TooManyLinks => "too-many-links",
             Self::Gone => "gone",
             Self::Unlookable => "unlookable",
+            Self::TooLarge => "too-large",
             Self::NotTrusted => "not-trusted",
         }
     }

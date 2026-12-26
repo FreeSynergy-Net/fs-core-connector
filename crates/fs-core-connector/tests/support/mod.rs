@@ -10,10 +10,11 @@ use std::time::Duration;
 
 use fs_core_connector::frame::FrameError;
 use fs_core_connector::{
-    Accepted, Answer, Audit, Checker, ConnectionFacts, Handler, PeerLookup, Signed, serve,
+    Accepted, Answer, Audit, Checker, ConnectionFacts, Handler, Signed, serve,
 };
 use fs_core_contract::{ConnectionId, PeerFacts};
-use fs_core_os::PeerError;
+use fs_core_os::fake::FakeNode;
+use fs_core_os::{AwayReason, Refusal};
 use fs_core_time::Ticks;
 
 pub fn ms(millis: u64) -> Ticks {
@@ -98,19 +99,14 @@ impl Audit for Record {
     }
 }
 
-/// A peer lookup with the answer chosen by the test.
-pub struct Fake(pub Result<PeerFacts, PeerError>, pub bool);
-
-impl PeerLookup for Fake {
-    fn facts(&self, _socket: &UnixStream) -> Result<PeerFacts, PeerError> {
-        match &self.0 {
-            Ok(facts) => Ok(*facts),
-            Err(_) => Err(PeerError::Gone),
-        }
-    }
-    fn same_user(&self, _peer: &PeerFacts) -> bool {
-        self.1
-    }
+/// A fake node whose peer answer is chosen by the test (`same_user` says whether the peer is "me"). Needs the fake cfg.
+pub fn fake(answer: Result<PeerFacts, Refusal>, same_user: bool) -> FakeNode {
+    let me = match &answer {
+        Ok(facts) if same_user => facts.uid,
+        Ok(facts) => facts.uid.wrapping_add(1),
+        Err(_) => 0,
+    };
+    FakeNode::new(answer, Err(Refusal::Away(AwayReason::NoSuspendCount))).with_me(me)
 }
 
 pub struct Host {
@@ -122,7 +118,7 @@ pub struct Host {
 /// Starts a host on one end of a socket pair; the other end is the client's.
 pub fn host() -> (UnixStream, Host) {
     let (mine, theirs) = UnixStream::pair().unwrap();
-    let accepted: Accepted = fs_core_connector::accept(&mine, &Fake(Ok(peer()), true)).unwrap();
+    let accepted: Accepted = fs_core_connector::accept(&mine, &fake(Ok(peer()), true)).unwrap();
     let (echo, audit) = (Arc::new(Echo::default()), Arc::new(Record::default()));
     let (e, a) = (echo.clone(), audit.clone());
     let thread = std::thread::spawn(move || {

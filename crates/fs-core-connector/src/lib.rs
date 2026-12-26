@@ -28,7 +28,7 @@ mod message;
 mod serve;
 
 #[cfg(unix)]
-pub use accept::{AcceptRefused, PeerLookup, RealPeers, accept};
+pub use accept::{AcceptRefused, accept};
 pub use check::{Accepted, Checker, ConnectionFacts, Signed};
 pub use client::{CallError, Client};
 pub use hello::Hello;

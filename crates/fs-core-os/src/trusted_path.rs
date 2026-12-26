@@ -14,7 +14,7 @@ use std::path::{Component, Path};
 
 use rustix::fs::{FileType, Mode, OFlags};
 
-pub use crate::trusted_floor::{Floor, FloorRefusal};
+pub use crate::trusted_floor::Floor;
 use crate::trusted_floor::{NEVER, Owners};
 
 /// What the path must lead to.
@@ -81,6 +81,15 @@ pub struct TrustedFacts {
 }
 
 impl TrustedFacts {
+    /// Rebuilds the facts of a judged handle (crate-private: only the node does, from a `Judged` it handed out).
+    pub(crate) fn from_parts(handle: OwnedFd, device: u64, inode: u64) -> Self {
+        Self {
+            handle,
+            device,
+            inode,
+        }
+    }
+
     /// The judged handle.
     #[must_use]
     pub fn handle(&self) -> BorrowedFd<'_> {

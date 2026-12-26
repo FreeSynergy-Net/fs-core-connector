@@ -26,13 +26,21 @@ use crate::sealed::Sealed;
 pub struct FakeNode {
     peer: Answer<PeerFacts>,
     boot: Answer<(BootId, Ticks)>,
+    me: u32,
 }
 
 impl FakeNode {
     /// A node whose peer answers `peer` and whose boot clock answers `boot`.
     #[must_use]
     pub const fn new(peer: Answer<PeerFacts>, boot: Answer<(BootId, Ticks)>) -> Self {
-        Self { peer, boot }
+        Self { peer, boot, me: 0 }
+    }
+
+    /// The user id this fake process runs as (the same-user rule compares the peer's user id with it).
+    #[must_use]
+    pub const fn with_me(mut self, me: u32) -> Self {
+        self.me = me;
+        self
     }
 
     /// The peer is this user, this process, started at `started`.
@@ -74,6 +82,10 @@ impl PeerPart for FakeNode {
     fn peer_of(&self, _end: OsBorrowed<'_>) -> Answer<PeerFacts> {
         self.peer
     }
+
+    fn is_same_user(&self, peer: &PeerFacts) -> Answer<bool> {
+        Ok(peer.uid == self.me)
+    }
 }
 
 impl BootClockPart for FakeNode {
@@ -96,5 +108,53 @@ pub fn link_pair() -> Answer<(Link, Link)> {
     #[cfg(not(unix))]
     {
         away(AwayReason::NoLocalPeer)
+    }
+}
+
+impl crate::node::OsNode for FakeNode {
+    fn name(&self) -> &'static str {
+        "fake"
+    }
+    fn peer(&self) -> &dyn PeerPart {
+        self
+    }
+    fn trusted_path(&self) -> &dyn crate::parts::TrustedPathPart {
+        &crate::node::RootNode
+    }
+    fn trusted_program(&self) -> &dyn crate::parts::TrustedProgramPart {
+        &crate::node::RootNode
+    }
+    fn process_image(&self) -> &dyn crate::parts::ProcessImagePart {
+        &crate::node::RootNode
+    }
+    fn key_file(&self) -> &dyn crate::parts::KeyFilePart {
+        &crate::node::RootNode
+    }
+    fn private_folder(&self) -> &dyn crate::parts::PrivateFolderPart {
+        &crate::node::RootNode
+    }
+    fn file_handle(&self) -> &dyn crate::parts::FileHandlePart {
+        &crate::node::RootNode
+    }
+    fn module_folder(&self) -> &dyn crate::parts::ModuleFolderPart {
+        &crate::node::RootNode
+    }
+    fn privilege(&self) -> &dyn crate::parts::PrivilegePart {
+        &crate::node::RootNode
+    }
+    fn boot_clock(&self) -> &dyn BootClockPart {
+        self
+    }
+    fn link(&self) -> &dyn crate::parts::LinkPart {
+        &crate::node::RootNode
+    }
+    fn places(&self) -> &dyn crate::parts::PlacesPart {
+        &crate::node::RootNode
+    }
+    fn processes(&self) -> &dyn crate::parts::ProcessesPart {
+        &crate::node::RootNode
+    }
+    fn package_system(&self) -> &dyn crate::parts::PackageSystemPart {
+        &crate::node::RootNode
     }
 }

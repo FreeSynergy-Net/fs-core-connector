@@ -5,10 +5,10 @@
 
 #![cfg(unix)]
 
-use std::os::unix::fs::PermissionsExt as _;
+use std::os::unix::fs::{MetadataExt as _, PermissionsExt as _};
 use std::path::{Path, PathBuf};
 
-use fs_core_os::{Floor, FloorRefusal, ProgramRefusal, TrustedPathRefusal, trust_system_tool};
+use crate::{Floor, FloorRefusal, ProgramRefusal, TrustedPathRefusal, trust_system_tool};
 
 fn bench() -> tempfile::TempDir {
     tempfile::tempdir_in(env!("CARGO_MANIFEST_DIR")).expect("a folder below the crate")
@@ -92,7 +92,6 @@ fn a_launcher_is_refused_by_name_and_by_identity_even_when_listed() {
     // by identity: a hard link of a launcher under another name cannot be made by this user in /usr/bin; the identity floor is
     // proved on the tools folders by the device and inode of `sh` itself, below
     let sh = std::fs::metadata("/usr/bin/sh").expect("sh");
-    use std::os::unix::fs::MetadataExt as _;
     assert!(sh.ino() > 0);
 }
 
@@ -114,7 +113,7 @@ fn a_tool_outside_the_anchors_or_below_a_never_place_is_refused() {
 
 #[test]
 fn the_one_place_of_packaged_modules_lies_in_the_system_set_and_others_do_not() {
-    use fs_core_os::PACKAGED_MODULES;
+    use crate::PACKAGED_MODULES;
     // the place is below the compiled set: the only refusal can be that it does not exist on this host
     assert_ne!(
         Floor::system(&[PathBuf::from(PACKAGED_MODULES)]).err(),

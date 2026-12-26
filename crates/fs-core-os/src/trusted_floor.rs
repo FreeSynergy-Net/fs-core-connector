@@ -16,9 +16,6 @@ pub(crate) const NEVER: &[&str] = &[
     "/tmp", "/var/tmp", "/dev", "/proc", "/sys", "/run", "/mnt", "/media",
 ];
 
-/// The ONE place where packaged module folders live: below the compiled system set, so no other set is widened for them.
-pub const PACKAGED_MODULES: &str = "/usr/libexec/freesynergy/modules";
-
 /// The compiled set a system floor's anchors must lie in: where a tool that is run as root may live.
 pub(crate) const SYSTEM_SET: &[&str] = &["/usr/bin", "/usr/sbin", "/usr/libexec"];
 

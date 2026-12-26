@@ -11,15 +11,13 @@ publish = ["freesynergy"]
 
 [lints.rust]
 unsafe_code = "forbid"
+# The fakes of fs-core-os are the rustc cfg `fs_core_os_fake`, set only by a test run (RUSTFLAGS).
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fs_core_os_fake)'] }
 
 [dependencies]
 fs-core-contract = { version = "0.1.0", path = "../fs-core-contract" }
-# `peer_facts` and `same_user`: the peer is measured once, there.
+# The node of this build: the peer part measures the peer once, and `random` makes the connection id.
 fs-core-os = { version = "0.1.0", path = "../fs-core-os" }
-
-[target.'cfg(unix)'.dependencies]
-# The random 128-bit id of a connection.
-rustix = { version = "1", default-features = false, features = ["rand", "std"] }
 
 [dev-dependencies]
 fs-core-time = { version = "0.1.0", registry = "freesynergy" }
