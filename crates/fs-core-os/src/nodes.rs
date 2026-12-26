@@ -22,6 +22,9 @@ macro_rules! inherit_unix {
             fn read_key(&self, folder: &PrivateFolder, name: &OsStr) -> Answer<Vec<u8>> {
                 UnixNode.read_key(folder, name)
             }
+            fn write_key(&self, folder: &PrivateFolder, name: &OsStr, bytes: &[u8]) -> Answer<()> {
+                UnixNode.write_key(folder, name, bytes)
+            }
         }
         impl LinkPart for $node {
             fn kind(&self) -> Answer<LinkKind> {

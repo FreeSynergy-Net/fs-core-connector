@@ -274,4 +274,16 @@ pub trait KeyFilePart: Sealed {
     fn read_key(&self, _folder: &PrivateFolder, _name: &OsStr) -> Answer<Vec<u8>> {
         away(AwayReason::NotAnswered)
     }
+
+    /// Creates a NEW key file (ONE plain name) below a private folder with exactly these bytes, mode 0600, owner this person, one link.
+    /// It never overwrites and never follows a link: a name that is already there is refused whatever it is. The bytes go to a
+    /// temporary name of the same folder first and get the final name by one atomic link, so the final name never holds half a key;
+    /// the bytes and the new name (the folder) are flushed to disk before the answer; every failed path leaves no file behind.
+    ///
+    /// # Errors
+    /// `Away` when the family has no such rule; `Refused(AlreadyThere)` when the name is taken; `Refused(TooLarge)` for empty bytes
+    /// or bytes over the bound of the part; `Refused(NotTrusted)` when the name is not one plain name.
+    fn write_key(&self, _folder: &PrivateFolder, _name: &OsStr, _bytes: &[u8]) -> Answer<()> {
+        away(AwayReason::NotAnswered)
+    }
 }

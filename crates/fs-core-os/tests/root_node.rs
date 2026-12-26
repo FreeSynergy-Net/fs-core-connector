@@ -65,6 +65,14 @@ fn the_key_file_of_the_root_is_away() {
         ),
         "not-answered"
     );
+    assert_eq!(
+        code(
+            RootNode
+                .key_file()
+                .write_key(&folder, std::ffi::OsStr::new("door.key"), b"k")
+        ),
+        "not-answered"
+    );
 }
 
 #[cfg(unix)]

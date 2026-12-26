@@ -6,7 +6,7 @@
 
 use std::ffi::OsStr;
 use std::fs::File;
-use std::io::Read as _;
+use std::io::{Read as _, Write as _};
 use std::path::Path;
 
 use rustix::fs::{FileType, Mode, OFlags};
@@ -44,15 +44,81 @@ impl PrivateFolderPart for UnixNode {
     }
 }
 
+/// The name must be ONE plain name: no separator, no NUL, never `.` or `..`.
+fn plain_name(name: &OsStr) -> Answer<()> {
+    let mut parts = Path::new(name).components();
+    let plain = !name.as_encoded_bytes().contains(&0)
+        && matches!(parts.next(), Some(std::path::Component::Normal(one)) if one == name)
+        && parts.next().is_none();
+    if plain {
+        Ok(())
+    } else {
+        Err(refused(RefusedReason::NotTrusted))
+    }
+}
+
+/// Writes `bytes` to the new file `temp`, flushes it, then gives it the final `name` by `linkat` (atomic; a taken name, also a link,
+/// is `EEXIST`). The caller removes `temp`.
+fn make_key(folder: &PrivateFolder, temp: &OsStr, name: &OsStr, bytes: &[u8]) -> Answer<()> {
+    let handle = rustix::fs::openat(
+        folder.handle(),
+        temp,
+        OFlags::WRONLY | OFlags::CREATE | OFlags::EXCL | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+        Mode::RUSR | Mode::WUSR,
+    )
+    .map_err(|_| refused(RefusedReason::Unlookable))?;
+    // the mode is set exactly (the umask can only narrow it, never widen it, but a key is 0600 and nothing else)
+    rustix::fs::fchmod(&handle, Mode::RUSR | Mode::WUSR)
+        .map_err(|_| refused(RefusedReason::Unlookable))?;
+    let mut file = File::from(handle);
+    file.write_all(bytes)
+        .and_then(|()| file.sync_all())
+        .map_err(|_| refused(RefusedReason::Unlookable))?;
+    rustix::fs::linkat(
+        folder.handle(),
+        temp,
+        folder.handle(),
+        name,
+        rustix::fs::AtFlags::empty(),
+    )
+    .map_err(|error| {
+        refused(if error == rustix::io::Errno::EXIST {
+            RefusedReason::AlreadyThere
+        } else {
+            RefusedReason::Unlookable
+        })
+    })
+}
+
 impl KeyFilePart for UnixNode {
-    fn read_key(&self, folder: &PrivateFolder, name: &OsStr) -> Answer<Vec<u8>> {
-        let mut parts = Path::new(name).components();
-        let plain = !name.as_encoded_bytes().contains(&0)
-            && matches!(parts.next(), Some(std::path::Component::Normal(one)) if one == name)
-            && parts.next().is_none();
-        if !plain {
-            return Err(refused(RefusedReason::NotTrusted));
+    fn write_key(&self, folder: &PrivateFolder, name: &OsStr, bytes: &[u8]) -> Answer<()> {
+        plain_name(name)?;
+        if bytes.is_empty() || bytes.len() > KEY_FILE_MAX {
+            return Err(refused(RefusedReason::TooLarge));
         }
+        let mut suffix = [0_u8; 8];
+        crate::random(&mut suffix)?;
+        // a temporary name in the same folder: the final name never holds half a key, and a leftover temp is never a key
+        let temp = format!(
+            "{}.partial-{:016x}",
+            name.to_string_lossy(),
+            u64::from_ne_bytes(suffix)
+        );
+        let result = make_key(folder, OsStr::new(&temp), name, bytes);
+        // the temp name is gone on every path (after a good link it is a second name of the same file)
+        let _ = rustix::fs::unlinkat(folder.handle(), temp.as_str(), rustix::fs::AtFlags::empty());
+        match result {
+            Ok(()) => rustix::fs::fsync(folder.handle()).map_err(|_| {
+                // the name could not be made durable: do not keep a key whose existence is unsure
+                let _ = rustix::fs::unlinkat(folder.handle(), name, rustix::fs::AtFlags::empty());
+                refused(RefusedReason::Unlookable)
+            }),
+            Err(refusal) => Err(refusal),
+        }
+    }
+
+    fn read_key(&self, folder: &PrivateFolder, name: &OsStr) -> Answer<Vec<u8>> {
+        plain_name(name)?;
         let handle = rustix::fs::openat(
             folder.handle(),
             name,

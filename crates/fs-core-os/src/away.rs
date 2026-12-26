@@ -67,6 +67,8 @@ pub enum RefusedReason {
     TooLarge,
     /// The thing is not on the trusted list.
     NotTrusted,
+    /// The file is already there: a key is created, never overwritten.
+    AlreadyThere,
 }
 
 impl RefusedReason {
@@ -84,6 +86,7 @@ impl RefusedReason {
             Self::Unlookable => "unlookable",
             Self::TooLarge => "too-large",
             Self::NotTrusted => "not-trusted",
+            Self::AlreadyThere => "already-there",
         }
     }
 }
