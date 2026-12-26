@@ -12,6 +12,7 @@ publish = ["freesynergy"]
 
 [dependencies]
 fs-core-contract = { version = "0.1.0", path = "../fs-core-contract" }
+fs-core-time = { version = "0.1.0", registry = "freesynergy" }
 fs-core-value = { version = "0.1.0", registry = "freesynergy" }
 
 [target.'cfg(unix)'.dependencies]

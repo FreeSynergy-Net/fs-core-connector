@@ -10,7 +10,8 @@ use std::os::fd::AsFd;
 use std::path::Path;
 use std::time::Duration;
 
-use fs_core_contract::{PeerFacts, Ticks};
+use fs_core_contract::PeerFacts;
+use fs_core_time::Ticks;
 
 /// Why the facts of a peer could not be read.
 #[derive(Debug)]

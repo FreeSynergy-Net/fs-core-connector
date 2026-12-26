@@ -5,7 +5,8 @@ use std::time::Duration;
 
 use fs_core_contract::canonical::{MAX_FIELD, StampError, decode, encode};
 use fs_core_contract::names::{HostName, ParticipantName};
-use fs_core_contract::{Acting, BootId, ConnectionId, PeerFacts, Stamp, StampParts, Ticks};
+use fs_core_contract::{Acting, ConnectionId, PeerFacts, Stamp, StampParts};
+use fs_core_time::{BootId, Ticks};
 use fs_core_value::{CheckedName, Reference};
 
 fn ticks(millis: u64) -> Ticks {

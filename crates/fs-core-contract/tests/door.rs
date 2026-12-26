@@ -2,10 +2,8 @@
 use std::time::Duration;
 
 use fs_core_contract::names::{HostName, ParticipantName, SeatKind};
-use fs_core_contract::{
-    ACTING_WORDS, Acting, ActorId, BootId, ConnectionId, PeerFacts, Stamp, StampParts, Ticks,
-    TicksSource,
-};
+use fs_core_contract::{ACTING_WORDS, Acting, ActorId, ConnectionId, PeerFacts, Stamp, StampParts};
+use fs_core_time::{BootId, Ticks};
 use fs_core_value::{CheckedName, PartyKind, PersonRef, Reference, ValueProblem};
 
 #[test]
@@ -91,34 +89,6 @@ fn a_seat_named_like_a_person_is_not_that_person() {
     assert_ne!(seat, other_kind);
 }
 
-#[test]
-fn a_boot_id_is_one_clean_line() {
-    for ok in ["a", "0190-ABC-def", &"a".repeat(64)] {
-        assert_eq!(BootId::parse(ok).unwrap().to_string(), ok);
-    }
-    assert_eq!(BootId::parse(""), Err(ValueProblem::Empty));
-    assert_eq!(BootId::parse(&"a".repeat(65)), Err(ValueProblem::TooLong));
-    for bad in ["a b", "a_b", "a\n", "a.b", "é", "a/b"] {
-        assert_eq!(BootId::parse(bad), Err(ValueProblem::Character), "{bad:?}");
-    }
-    assert_ne!(BootId::parse("A"), BootId::parse("a"), "case counts");
-}
-
-#[test]
-fn ticks_order_and_add_without_wrapping() {
-    let (a, b) = (
-        Ticks::since_boot(Duration::from_secs(1)),
-        Ticks::since_boot(Duration::from_secs(2)),
-    );
-    assert!(a < b);
-    assert_eq!(a.checked_add(Duration::from_secs(1)), Some(b));
-    assert_eq!(
-        Ticks::since_boot(Duration::MAX).checked_add(Duration::from_nanos(1)),
-        None
-    );
-    assert_eq!(b.elapsed(), Duration::from_secs(2));
-}
-
 fn parts() -> StampParts {
     StampParts {
         caller: Reference::parse("urn:uuid:0192f5a0-7b1c-7cde-8f00-123456789abc").unwrap(),
@@ -174,28 +144,4 @@ fn stamps_differ_in_every_field_that_binds_them() {
     let mut other = parts();
     other.rights_epoch = 8;
     assert_ne!(base, Stamp::from_parts(other));
-}
-
-struct Counter(Option<u64>);
-
-impl TicksSource for Counter {
-    fn boot(&self) -> Option<BootId> {
-        self.0.map(|_| BootId::parse("boot-1").unwrap())
-    }
-
-    fn now(&self) -> Option<Ticks> {
-        self.0.map(|s| Ticks::since_boot(Duration::from_secs(s)))
-    }
-}
-
-#[test]
-fn a_ticks_source_without_a_counter_answers_none_and_works_as_an_object() {
-    let none: Box<dyn TicksSource> = Box::new(Counter(None));
-    assert!(none.boot().is_none() && none.now().is_none());
-    let some: Box<dyn TicksSource> = Box::new(Counter(Some(3)));
-    assert_eq!(some.now().map(Ticks::elapsed), Some(Duration::from_secs(3)));
-    assert_eq!(
-        some.boot().map(|b| b.to_string()),
-        Some("boot-1".to_owned())
-    );
 }

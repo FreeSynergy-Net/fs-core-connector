@@ -16,6 +16,7 @@ capnp = "0.27"
 # The pure values (names, object id, reference, person reference ...) live in `fs-core-value`; imported from there, never re-exported.
 # The command (its model, names and canonical bytes `fs-command/1`) lives in `fs-core-command`; the answer of a call here refuses with its `CommandError`.
 fs-core-command = { version = "0.1.0", registry = "freesynergy" }
+fs-core-time = { version = "0.1.0", registry = "freesynergy" }
 fs-core-value = { version = "0.1.0", registry = "freesynergy" }
 
 [lints.rust]

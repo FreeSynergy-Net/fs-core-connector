@@ -8,7 +8,7 @@
 //! * [`WindowState`] - what a start answers about its window, converted to and from the generic output of the answer of a call
 //!   at its edge (the answer itself, `fs-command-answer/1`, and the command are in `fs-core-command`)
 //! * [`names`] - the names only the contract needs (the generic values and names are in `fs-core-value`); [`Stamp`], [`Acting`],
-//!   [`BootId`], [`Ticks`], [`TicksSource`] - the value shapes of the door stamp (plain unchecked data)
+//!   the value shapes of the door stamp (plain unchecked data; the boot-time facts `BootId`, `Ticks`, `TicksSource` are in `fs-core-time`)
 //! * [`instance_capnp`] - the single-instance socket of a program window
 //! * [`common_capnp`] - ids, times, cursors, problems, byte capabilities, conditions
 //!
@@ -25,7 +25,6 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
-mod boot;
 pub mod canonical;
 mod door;
 mod level;
@@ -35,7 +34,6 @@ mod window_state;
 mod wire;
 mod words;
 
-pub use boot::{BOOT_ID_MAX, BootId, Ticks, TicksSource};
 pub use door::{ACTING_WORDS, Acting, ActorId, ConnectionId, PeerFacts, Stamp, StampParts};
 pub use level::LEVEL;
 pub use refused::{REFUSED_OLD_OPTIONS, RefusedOption};

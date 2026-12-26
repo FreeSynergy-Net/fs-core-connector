@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+Changed (breaking): `BootId`, `BOOT_ID_MAX`, `Ticks` and `TicksSource` are deleted here: they are in `fs-core-time` and every user imports them from there, no re-export. `BootId::parse` is an inherent method of the moved type and refuses with `BootIdProblem` in place of `ValueProblem`; the stamp bytes and every error text of the contract are unchanged (`StampError::BadBootId` stays). The tests of the moved types moved with them (rows BT-1 to BT-4 of `fs-core-time`).
+
 Changed (breaking): `command_answer` (`CommandAnswer`, `Refusal`, `RefusalCode`, `encode_answer`, `decode_answer`, `fs-command-answer/1`) is deleted here: it is in `fs-core-command` and every user imports it from there, no re-export. Its bytes changed once (never released): the output is a generic `AnswerValue` (tag 2: basic type number, then the text as a field). `WindowState` stays as a local type in the crate root with `TryFrom` to and from `AnswerValue`; `DoorCode` stays in `names`, wraps `CodeWord` and converts both ways.
 
 Changed (breaking): `FormatName` and `AnswerError` are no longer here: they are in `fs-core-command` and every user imports them from there, no re-export. Every error text is unchanged.

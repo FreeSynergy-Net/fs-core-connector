@@ -5,7 +5,7 @@ records answer, the door stamp and the instance socket. Draft quality, but real:
 against it.
 
 The wire (the schemas) carries names as text. The generic values (`CheckedName`, `KindName`, `CommandWord`, `ModuleName`, `ProgramName`, `ObjectId`, `Reference`, `PersonRef`, `PartyKind`, `Revision`, `MediaType`, `ChangeOrigin`, `ValueProblem`) live in `fs-core-value`; import them from there. Here live the names only the contract needs (`names`) and the
-shapes of the door stamp (`Stamp`, `StampParts`, `Acting`, `ActorId`, `PeerFacts`, `ConnectionId`, `BootId`, `Ticks`, `TicksSource`). A `Stamp`
+shapes of the door stamp (`Stamp`, `StampParts`, `Acting`, `ActorId`, `PeerFacts`, `ConnectionId`). The boot-time facts the stamp carries (`BootId`, `Ticks`, and the port `TicksSource`) live in `fs-core-time`; import them from there. A `Stamp`
 is plain unchecked data and proves nothing about a caller; only the door client's `Verified` may be trusted. `canonical` works on that
 `Stamp`, the one stamp type. No crate of the old kernel is a dependency.
 

@@ -4,8 +4,8 @@
 
 #![cfg(any(target_os = "linux", target_os = "android"))]
 
-use fs_core_contract::TicksSource as _;
 use fs_core_os::BootClock;
+use fs_core_time::TicksSource as _;
 
 #[test]
 fn the_boot_id_is_a_checked_name_and_stays_the_same() {

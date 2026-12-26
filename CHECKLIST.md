@@ -2,7 +2,7 @@
 
 Each crate keeps its own CHECKLIST.md; this file holds the cards that belong to the repo as a whole.
 
-- [ ] Card (26.12.2026): `fs-core-value` and `fs-core-command` are not published yet; until it is, the workspace builds them through a local `--config` aid (a `[patch.freesynergy]` file kept outside the repo), and `Cargo.lock` holds them without a registry source. Rebuild the lock against the registry after the first publish.
+- [ ] Card (26.12.2026): `fs-core-value`, `fs-core-command` and `fs-core-time` (with `BootId`, `Ticks`, `TicksSource`) are not published yet; until it is, the workspace builds them through a local `--config` aid (a `[patch.freesynergy]` file kept outside the repo), and `Cargo.lock` holds them without a registry source. Rebuild the lock against the registry after the first publish.
 - [ ] Card (26.12.2026): Windows transport (named pipes) and the Windows rules of `fs-core-os` (every Unix-only item is gated; a Windows run has not been proven yet).
 - [ ] Card (26.12.2026): every write word checks `Verified::writes_allowed` (a write while writes are stopped is refused, a read passes): the registry dispatch declares each word read or write, and the check is made once in its dispatch.
 - [ ] Card (26.12.2026): a runtime adapter (the core is blocking `std::io`; the module host decides the runtime), the socket-folder check at bind (`fs-core-os::open_private_dir`), and the old same-user pipe rows (`process_is_me`, `client_is_me`, `server_is_me`).

@@ -3,7 +3,7 @@
 //! Pattern: Value Object - the connection id is 128 bits known to both ends of one connection; the peer facts are what
 //! the kernel measured on that socket. This crate only holds them; the connector measures and compares.
 
-use crate::Ticks;
+use fs_core_time::Ticks;
 
 /// The id of one accepted connection: 128 bits, random per connection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

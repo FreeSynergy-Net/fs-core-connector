@@ -4,7 +4,7 @@
 //! (trimmed, checked by `BootId`) and the ticks from `CLOCK_BOOTTIME`, which counts suspend (never `Instant`, never
 //! `CLOCK_MONOTONIC`, never wall time). Any other family answers `None`, and every caller fails closed (a card).
 
-use fs_core_contract::{BootId, Ticks, TicksSource};
+use fs_core_time::{BootId, Ticks, TicksSource};
 
 /// The boot-time counter of this machine.
 #[derive(Clone, Copy, Debug, Default)]
@@ -14,7 +14,6 @@ impl TicksSource for BootClock {
     fn boot(&self) -> Option<BootId> {
         #[cfg(any(target_os = "linux", target_os = "android"))]
         {
-            use fs_core_value::CheckedName as _;
             let text = std::fs::read_to_string("/proc/sys/kernel/random/boot_id").ok()?;
             BootId::parse(text.trim()).ok()
         }

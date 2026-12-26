@@ -2,7 +2,8 @@
 //!
 //! Pattern: Builder - writes the fields in their one fixed order.
 
-use crate::{Stamp, Ticks};
+use crate::Stamp;
+use fs_core_time::Ticks;
 use fs_core_value::{CheckedName, Reference};
 
 use super::{MAX_FIELD, NONCE_LEN, StampError, VERSION, acting_code};

@@ -20,3 +20,6 @@ fs-core-os = { version = "0.1.0", path = "../fs-core-os" }
 [target.'cfg(unix)'.dependencies]
 # The random 128-bit id of a connection.
 rustix = { version = "1", default-features = false, features = ["rand", "std"] }
+
+[dev-dependencies]
+fs-core-time = { version = "0.1.0", registry = "freesynergy" }

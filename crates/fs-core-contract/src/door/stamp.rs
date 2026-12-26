@@ -4,7 +4,8 @@
 //! canonical encoding belongs to the contract crate. `protected` holds the signature bytes and is opaque here.
 
 use crate::names::{HostName, ParticipantName};
-use crate::{Acting, BootId, ConnectionId, PeerFacts, Ticks};
+use crate::{Acting, ConnectionId, PeerFacts};
+use fs_core_time::{BootId, Ticks};
 use fs_core_value::Reference;
 
 /// The parts of a [`Stamp`], as a decoder or the door has them.

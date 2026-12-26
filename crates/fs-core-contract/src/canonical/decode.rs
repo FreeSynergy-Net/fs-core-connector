@@ -5,7 +5,8 @@
 use std::time::Duration;
 
 use crate::names::{HostName, ParticipantName};
-use crate::{BootId, ConnectionId, PeerFacts, Stamp, StampParts, Ticks};
+use crate::{ConnectionId, PeerFacts, Stamp, StampParts};
+use fs_core_time::{BootId, Ticks};
 use fs_core_value::{CheckedName, Reference};
 
 use super::{MAX_FIELD, NONCE_LEN, StampError, VERSION, acting_from_code};

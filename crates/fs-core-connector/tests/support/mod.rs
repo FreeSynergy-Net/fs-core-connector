@@ -12,8 +12,9 @@ use fs_core_connector::frame::FrameError;
 use fs_core_connector::{
     Accepted, Answer, Audit, Checker, ConnectionFacts, Handler, PeerLookup, Signed, serve,
 };
-use fs_core_contract::{ConnectionId, PeerFacts, Ticks};
+use fs_core_contract::{ConnectionId, PeerFacts};
 use fs_core_os::PeerError;
+use fs_core_time::Ticks;
 
 pub fn ms(millis: u64) -> Ticks {
     Ticks::since_boot(Duration::from_millis(millis))
