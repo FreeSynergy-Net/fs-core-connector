@@ -68,12 +68,12 @@ fn same_user_as(peer: &PeerFacts, me: u32) -> bool {
     peer.uid == me
 }
 
-fn ticks_per_second() -> u64 {
+pub(crate) fn ticks_per_second() -> u64 {
     rustix::param::clock_ticks_per_second().max(1)
 }
 
 /// The start of process `pid` in boot ticks, read from `<proc>/<pid>/stat` (field 22, in clock ticks).
-fn process_start(proc: &Path, pid: u32, hz: u64) -> Result<Ticks, PeerError> {
+pub(crate) fn process_start(proc: &Path, pid: u32, hz: u64) -> Result<Ticks, PeerError> {
     let text = match std::fs::read_to_string(proc.join(pid.to_string()).join("stat")) {
         Ok(text) => text,
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Err(PeerError::Gone),

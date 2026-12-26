@@ -90,7 +90,7 @@ fn pid_of(pidfd: &impl AsFd) -> Result<u32, ProcessImageError> {
     }
 }
 
-fn has_ended(pidfd: &impl AsFd) -> bool {
+pub(crate) fn has_ended(pidfd: &impl AsFd) -> bool {
     let mut fds = [PollFd::new(pidfd, PollFlags::IN)];
     matches!(rustix::event::poll(&mut fds, Some(&rustix::time::Timespec { tv_sec: 0, tv_nsec: 0 })), Ok(n) if n > 0)
 }

@@ -14,6 +14,8 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+#[cfg(any(target_os = "linux", target_os = "android"))]
+mod android_node;
 mod away;
 mod boot;
 #[cfg(fs_core_os_fake)]
@@ -32,6 +34,8 @@ mod nodes;
 mod parts;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 mod peer;
+#[cfg(any(target_os = "linux", target_os = "android"))]
+mod peer_process;
 #[cfg(unix)]
 mod private_dir;
 #[cfg(any(target_os = "linux", target_os = "android"))]

@@ -81,6 +81,12 @@ fn the_peer_and_the_process_image_of_the_root_are_away() {
     use std::os::fd::AsFd as _;
     let (one, _two) = std::os::unix::net::UnixStream::pair().expect("pair");
     assert_eq!(code(RootNode.peer().peer_of(one.as_fd())), "not-answered");
+    let facts = fs_core_contract::PeerFacts {
+        uid: 0,
+        pid: 1,
+        started: fs_core_time::Ticks::since_boot(std::time::Duration::from_secs(1)),
+    };
+    assert_eq!(code(RootNode.peer().peer_process(&facts)), "not-answered");
     assert_eq!(
         code(RootNode.process_image().image_of(one.as_fd())),
         "not-answered"

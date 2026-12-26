@@ -122,6 +122,30 @@ fn the_peer_of_a_local_stream_is_this_user_and_the_part_says_so() {
 }
 
 #[test]
+fn the_process_handle_of_the_peer_is_proved_and_names_the_program_it_runs() {
+    let (one, _two) = std::os::unix::net::UnixStream::pair().expect("pair");
+    let facts = this_node().peer().peer_of(one.as_fd()).expect("peer facts");
+    let handle = this_node().peer().peer_process(&facts).expect("handle");
+    let image = this_node()
+        .process_image()
+        .image_of(handle.as_fd())
+        .expect("image");
+    assert_eq!(
+        image.path,
+        std::env::current_exe()
+            .expect("exe")
+            .canonicalize()
+            .expect("canonical")
+    );
+    // a reused process id (facts of another start) gets no handle
+    let reused = fs_core_contract::PeerFacts {
+        started: fs_core_time::Ticks::since_boot(std::time::Duration::from_secs(1)),
+        ..facts
+    };
+    assert_eq!(code(this_node().peer().peer_process(&reused)), "gone");
+}
+
+#[test]
 fn the_boot_clock_counts() {
     let (id, ticks) = this_node().boot_clock().boot_ticks().expect("boot ticks");
     let (again, later) = this_node().boot_clock().boot_ticks().expect("boot ticks");

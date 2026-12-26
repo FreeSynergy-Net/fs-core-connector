@@ -6,7 +6,8 @@
 use std::ffi::{OsStr, OsString};
 use std::path::Path;
 
-use crate::linux_node::{AndroidNode, INSTALL_HELPER, LinuxNode};
+use crate::android_node::AndroidNode;
+use crate::linux_node::{INSTALL_HELPER, LinuxNode};
 use crate::parts::{
     ElevatedCommand, ModuleFolderPart as _, PathFloor, PathTarget, PeerPart as _, PlanId,
     PrivilegePart as _, ProcessImagePart as _, TrustedPathPart as _, TrustedProgramPart as _,

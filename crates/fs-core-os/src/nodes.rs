@@ -145,8 +145,9 @@ mod linux_family {
     use std::ffi::OsStr;
     use std::path::Path;
 
+    use crate::android_node::AndroidNode;
     use crate::away::Answer;
-    use crate::linux_node::{AndroidNode, LinuxNode};
+    use crate::linux_node::LinuxNode;
     use crate::node::OsNode;
     use crate::parts::{
         BootClockPart, FileHandlePart, KeyFilePart, LinkKind, LinkPart, ModuleFolderPart,
@@ -173,7 +174,7 @@ pub use unix_family::local_link;
 pub fn this_node() -> &'static dyn OsNode {
     #[cfg(all(target_os = "android", not(target_env = "ohos")))]
     {
-        &crate::linux_node::AndroidNode
+        &crate::android_node::AndroidNode
     }
     #[cfg(all(target_os = "linux", not(target_env = "ohos")))]
     {

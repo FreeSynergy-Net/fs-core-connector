@@ -94,6 +94,16 @@ pub trait PeerPart: Sealed {
     fn is_same_user(&self, _peer: &PeerFacts) -> Answer<bool> {
         away(AwayReason::NotAnswered)
     }
+
+    /// The handle of the process the facts name, PROVED to be that very process (the start time of the process id is read again after
+    /// the handle was made and must equal the start of the facts; a handle whose process ended is refused). Ask `image_of` with it.
+    ///
+    /// # Errors
+    /// `Away` when the family has no process handle; `Refused(Gone)` when the process ended or its id is another process now;
+    /// `Refused(Unlookable)` when no handle could be made.
+    fn peer_process(&self, _peer: &PeerFacts) -> Answer<crate::handle::OsHandle> {
+        away(AwayReason::NotAnswered)
+    }
 }
 
 /// The identity of the program image a process runs: the resolved path, device and inode of its executable.
