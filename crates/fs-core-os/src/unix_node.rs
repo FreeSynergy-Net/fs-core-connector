@@ -36,6 +36,11 @@ impl PrivateFolderPart for UnixNode {
             .map(PrivateFolder::new)
             .map_err(|refusal| {
                 refused(match refusal {
+                    // a folder that is not there is `Gone` (a caller can tell "nothing there" from "cannot look"; the same fact a stat of the
+                    // path already tells this process); every other unreadable cause stays `Unlookable`
+                    PrivateDirRefusal::Unreadable(std::io::ErrorKind::NotFound) => {
+                        RefusedReason::Gone
+                    }
                     PrivateDirRefusal::Unreadable(_) => RefusedReason::Unlookable,
                     PrivateDirRefusal::NotAFolder => RefusedReason::WrongKind,
                     PrivateDirRefusal::OtherOwner => RefusedReason::NotOwner,

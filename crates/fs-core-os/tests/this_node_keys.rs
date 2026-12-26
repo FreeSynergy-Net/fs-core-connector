@@ -243,3 +243,28 @@ fn a_key_name_over_the_bound_is_too_large_and_the_longest_name_works() {
     );
     assert_eq!(std::fs::read_dir(bench.path()).expect("dir").count(), 1);
 }
+
+#[test]
+fn a_private_folder_that_is_not_there_is_gone_and_a_file_is_the_wrong_kind() {
+    let bench = tempfile::tempdir_in(env!("CARGO_MANIFEST_DIR")).expect("bench");
+    let code = |answer: Result<_, fs_core_os::Refusal>| {
+        answer.err().map_or("answered", |refusal| refusal.code())
+    };
+    assert_eq!(
+        code(
+            this_node()
+                .private_folder()
+                .open_private(&bench.path().join("nothing-here"))
+        ),
+        "gone"
+    );
+    std::fs::write(bench.path().join("a-file"), b"x").expect("file");
+    assert_eq!(
+        code(
+            this_node()
+                .private_folder()
+                .open_private(&bench.path().join("a-file"))
+        ),
+        "wrong-kind"
+    );
+}
