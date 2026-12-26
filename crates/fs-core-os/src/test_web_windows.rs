@@ -1,0 +1,69 @@
+//! The web node and the windows node answer with their OWN reasons, never another family's answer. Each row names the code of the reason; the
+//! node names are the data tree's (beside `unix`, below `os`).
+//!
+//! Pattern: Table of rows - one row per part and node.
+
+use std::os::fd::AsFd as _;
+use std::path::Path;
+
+use crate::linux_node::{INSTALL_HELPER, LinuxNode};
+use crate::parts::{ElevatedCommand, PlanId, TrustedProgramPart as _};
+use crate::{OsNode, WebNode, WindowsNode};
+
+fn code<T>(answer: Result<T, crate::Refusal>) -> &'static str {
+    answer.err().map_or("answered", crate::Refusal::code)
+}
+
+fn facts() -> fs_core_contract::PeerFacts {
+    fs_core_contract::PeerFacts {
+        uid: 0,
+        pid: 1,
+        started: fs_core_time::Ticks::since_boot(std::time::Duration::from_secs(1)),
+    }
+}
+
+fn command() -> ElevatedCommand {
+    let helper = LinuxNode
+        .trust_tool(Path::new(INSTALL_HELPER))
+        .expect("the helper is on the list (the harmless tool in unit tests)");
+    ElevatedCommand::new(&helper, PlanId::from_bytes([7; 16]))
+}
+
+#[test]
+fn the_nodes_are_named_like_the_data_tree() {
+    assert_eq!(WebNode.name(), "web");
+    assert_eq!(WindowsNode.name(), "windows");
+}
+
+#[test]
+fn web_has_no_local_peer() {
+    let (one, _two) = std::os::unix::net::UnixStream::pair().expect("pair");
+    assert_eq!(code(WebNode.peer().peer_of(one.as_fd())), "no-local-peer");
+    assert_eq!(code(WebNode.peer().is_same_user(&facts())), "no-local-peer");
+    assert_eq!(code(WebNode.peer().peer_process(&facts())), "no-local-peer");
+}
+
+#[test]
+fn web_has_no_elevation_and_no_suspend_count() {
+    assert_eq!(
+        code(WebNode.privilege().argv_for(&command())),
+        "no-elevation"
+    );
+    assert_eq!(code(WebNode.boot_clock().boot_ticks()), "no-suspend-count");
+}
+
+#[test]
+fn windows_is_away_not_built_and_never_the_linux_answer() {
+    let (one, _two) = std::os::unix::net::UnixStream::pair().expect("pair");
+    assert_eq!(
+        code(WindowsNode.peer().peer_of(one.as_fd())),
+        "not-answered"
+    );
+    assert_eq!(
+        code(WindowsNode.privilege().argv_for(&command())),
+        "not-answered"
+    );
+    assert_eq!(code(WindowsNode.boot_clock().boot_ticks()), "not-answered");
+    // the control twin: the linux node answers the same parts (so the rows above can fail)
+    assert_eq!(code(LinuxNode.privilege().argv_for(&command())), "answered");
+}

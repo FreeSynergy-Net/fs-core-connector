@@ -119,3 +119,70 @@ impl OsNode for RootNode {
         self
     }
 }
+
+/// Makes a node that implements every part itself an `OsNode` (the accessors are the node itself). Used by the nodes below the root
+/// that are not built from a parent: a part not overridden stays the default `Away`.
+macro_rules! own_os_node {
+    ($node:ty, $name:literal) => {
+        impl Sealed for $node {}
+        impl KeyFilePart for $node {}
+        impl PrivateFolderPart for $node {}
+        impl FileHandlePart for $node {}
+        impl ModuleFolderPart for $node {}
+        impl TrustedPathPart for $node {}
+        impl TrustedProgramPart for $node {}
+        impl ProcessImagePart for $node {}
+        impl LinkPart for $node {}
+        impl PlacesPart for $node {}
+        impl ProcessesPart for $node {}
+        impl PackageSystemPart for $node {}
+        impl OsNode for $node {
+            fn name(&self) -> &'static str {
+                $name
+            }
+            fn peer(&self) -> &dyn PeerPart {
+                self
+            }
+            fn trusted_path(&self) -> &dyn TrustedPathPart {
+                self
+            }
+            fn trusted_program(&self) -> &dyn TrustedProgramPart {
+                self
+            }
+            fn process_image(&self) -> &dyn ProcessImagePart {
+                self
+            }
+            fn key_file(&self) -> &dyn KeyFilePart {
+                self
+            }
+            fn private_folder(&self) -> &dyn PrivateFolderPart {
+                self
+            }
+            fn file_handle(&self) -> &dyn FileHandlePart {
+                self
+            }
+            fn module_folder(&self) -> &dyn ModuleFolderPart {
+                self
+            }
+            fn privilege(&self) -> &dyn PrivilegePart {
+                self
+            }
+            fn boot_clock(&self) -> &dyn BootClockPart {
+                self
+            }
+            fn link(&self) -> &dyn LinkPart {
+                self
+            }
+            fn places(&self) -> &dyn PlacesPart {
+                self
+            }
+            fn processes(&self) -> &dyn ProcessesPart {
+                self
+            }
+            fn package_system(&self) -> &dyn PackageSystemPart {
+                self
+            }
+        }
+    };
+}
+pub(crate) use own_os_node;

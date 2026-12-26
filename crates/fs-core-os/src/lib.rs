@@ -55,6 +55,8 @@ mod trusted_path;
 mod trusted_program;
 #[cfg(unix)]
 mod unix_node;
+mod web_node;
+mod windows_node;
 
 pub use away::{Answer, AwayReason, Refusal, RefusedReason, away};
 pub use boot::BootClock;
@@ -72,6 +74,8 @@ pub use parts::{
 };
 pub use platform::{PlatformWords, TripleRow, WordsError};
 pub use random::random;
+pub use web_node::WebNode;
+pub use windows_node::WindowsNode;
 
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
 use {
@@ -91,3 +95,5 @@ mod test_platform;
 mod test_trusted_path;
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
 mod test_trusted_program;
+#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
+mod test_web_windows;
