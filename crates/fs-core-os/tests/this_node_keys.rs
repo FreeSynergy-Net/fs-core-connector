@@ -60,6 +60,15 @@ fn a_key_file_is_read_through_a_private_folder_and_a_loose_or_linked_one_is_refu
         ),
         "too-many-links"
     );
+    // a key that is not there is `gone`, so a store can tell "no such key" from "cannot look"
+    assert_eq!(
+        code(
+            this_node()
+                .key_file()
+                .read_key(&folder, OsStr::new("not-there"))
+        ),
+        "gone"
+    );
     std::os::unix::fs::symlink(&key, bench.path().join("via")).expect("symlink");
     assert_eq!(
         code(this_node().key_file().read_key(&folder, OsStr::new("via"))),

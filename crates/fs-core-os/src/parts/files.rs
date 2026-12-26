@@ -275,7 +275,8 @@ pub trait KeyFilePart: Sealed {
     ///
     /// # Errors
     /// `Away` when the family has no such rule (Windows until its ACL rule has rows); `Refused` when the file is loose, wrong or
-    /// larger than the bound (`TooLarge`).
+    /// larger than the bound (`TooLarge`). `Refused(Gone)` means exactly "no such name in this folder" (the folder is a held handle):
+    /// a store that wrote a key before must not read `Gone` as "start fresh"; a key that has disappeared is a refusal for the store.
     fn read_key(&self, _folder: &PrivateFolder, _name: &OsStr) -> Answer<Vec<u8>> {
         away(AwayReason::NotAnswered)
     }

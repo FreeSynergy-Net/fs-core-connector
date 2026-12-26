@@ -129,7 +129,14 @@ impl KeyFilePart for UnixNode {
             OFlags::RDONLY | OFlags::NOFOLLOW | OFlags::CLOEXEC | OFlags::NONBLOCK,
             Mode::empty(),
         )
-        .map_err(|_| refused(RefusedReason::Unlookable))?;
+        .map_err(|error| {
+            // a name that is not there is `Gone` (a store can tell "no such key" from "cannot look"); every other cause is `Unlookable`
+            refused(if error == rustix::io::Errno::NOENT {
+                RefusedReason::Gone
+            } else {
+                RefusedReason::Unlookable
+            })
+        })?;
         let status = rustix::fs::fstat(&handle).map_err(|_| refused(RefusedReason::Unlookable))?;
         if FileType::from_raw_mode(status.st_mode) != FileType::RegularFile {
             return Err(refused(RefusedReason::WrongKind));
