@@ -159,12 +159,22 @@ impl PlatformWords {
         }
     }
 
-    /// Whether an artifact of node `artifact` fits a machine of node `machine`: the same node or one of its parents. Two names that
-    /// are no nodes never fit.
+    /// Whether `word` may be the platform of an artifact: a node of the tree that is not the root. The root `os` is the node of a
+    /// family without parts, never a platform: it would be a second way to say "fits any machine" (an absent platform says that, and
+    /// only for formats that say so).
+    #[must_use]
+    pub fn is_artifact_platform(&self, word: &str) -> bool {
+        matches!(self.nodes.get(word), Some(Some(_)))
+    }
+
+    /// Whether an artifact of node `artifact` fits a machine of node `machine`: the same node or one of its parents, never the root
+    /// (see [`PlatformWords::is_artifact_platform`]). Two names that are no nodes never fit.
     #[must_use]
     pub fn node_fits(&self, artifact: &str, machine: &str) -> bool {
-        self.chain(machine)
-            .is_some_and(|chain| self.is_node(artifact) && chain.contains(&artifact))
+        self.is_artifact_platform(artifact)
+            && self
+                .chain(machine)
+                .is_some_and(|chain| chain.contains(&artifact))
     }
 
     /// The architecture word of `word`, which may be a foreign spelling (`amd64` gives `x86_64`); `None` when it is neither.

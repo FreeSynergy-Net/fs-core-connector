@@ -38,9 +38,19 @@ fn an_artifact_fits_its_own_node_or_a_parent_of_the_machine_and_nothing_else() {
     assert!(w.node_fits("linux", "fedora"));
     assert!(w.node_fits("unix", "fedora"));
     assert!(
-        w.node_fits("os", "fedora") && w.node_fits("os", "windows"),
-        "the root fits every machine"
+        !w.node_fits("os", "fedora") && !w.node_fits("os", "windows"),
+        "the root is no artifact platform"
     );
+    assert!(
+        !w.is_artifact_platform("os"),
+        "os would be a second way to say independent"
+    );
+    assert!(
+        w.is_artifact_platform("unix")
+            && w.is_artifact_platform("windows")
+            && w.is_artifact_platform("fedora")
+    );
+    assert!(!w.is_artifact_platform("x86_64") && !w.is_artifact_platform("gnu"));
     assert!(!w.node_fits("debian", "fedora"), "a sibling does not fit");
     assert!(
         !w.node_fits("fedora", "linux"),
