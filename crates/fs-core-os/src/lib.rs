@@ -24,6 +24,8 @@ mod link_unix;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 mod linux_node;
 #[cfg(any(target_os = "linux", target_os = "android"))]
+mod linux_privilege;
+#[cfg(any(target_os = "linux", target_os = "android"))]
 mod module_folder;
 mod node;
 mod nodes;
@@ -57,7 +59,7 @@ pub use nodes::this_node;
 pub use parts::{
     BootClockPart, Duplex, ElevatedCommand, FileHandlePart, ImageIdentity, Install, Judged,
     KeyFilePart, Link, LinkKind, LinkPart, ModuleFolder, ModuleFolderPart, PACKAGED_MODULES,
-    PackageSystemPart, PathFloor, PathTarget, PeerPart, PlacesPart, PrivateFolder,
+    PackageSystemPart, PathFloor, PathTarget, PeerPart, PlacesPart, PlanId, PrivateFolder,
     PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, ToolIdentity,
     TrustedPathPart, TrustedProgramPart, TrustedTool,
 };

@@ -1,14 +1,14 @@
 //! The tool part and the Android node of the Linux family, judged through the parts.
 //!
 //! Pattern: Table of rows - the compiled list of the node (with the harmless `/usr/bin/true` added in unit tests only), the launcher
-//! refusal, the recheck, the privilege part away, and the Android node answering only what fits.
+//! refusal, the recheck, the privilege line fixed to the helper, and the Android node answering only what fits.
 
 use std::ffi::{OsStr, OsString};
 use std::path::Path;
 
-use crate::linux_node::{AndroidNode, LinuxNode};
+use crate::linux_node::{AndroidNode, INSTALL_HELPER, LinuxNode};
 use crate::parts::{
-    ElevatedCommand, ModuleFolderPart as _, PathFloor, PathTarget, PeerPart as _,
+    ElevatedCommand, ModuleFolderPart as _, PathFloor, PathTarget, PeerPart as _, PlanId,
     PrivilegePart as _, ProcessImagePart as _, TrustedPathPart as _, TrustedProgramPart as _,
 };
 use crate::{BootClockPart as _, Install};
@@ -52,13 +52,49 @@ fn a_launcher_is_refused_even_by_name_alone_and_the_caller_cannot_widen_the_list
 }
 
 #[test]
-fn the_privilege_part_of_the_linux_node_is_away_until_its_prompt_part_exists() {
-    let tool = LinuxNode
-        .trust_tool(Path::new("/usr/bin/true"))
+fn the_privilege_line_is_pkexec_the_install_helper_and_the_plan_id_and_nothing_else() {
+    let helper = LinuxNode
+        .trust_tool(Path::new(INSTALL_HELPER))
+        .expect("the helper is on the list (the harmless tool in unit tests)");
+    let plan = PlanId::from_hex("00112233445566778899aabbccddeeff").expect("hex");
+    let line = LinuxNode
+        .argv_for(&ElevatedCommand::new(&helper, plan))
+        .expect("the helper is asked for");
+    assert_eq!(
+        line,
+        vec![
+            OsString::from("/usr/bin/pkexec"),
+            OsString::from(INSTALL_HELPER),
+            OsString::from("00112233445566778899aabbccddeeff"),
+        ]
+    );
+}
+
+#[test]
+fn the_privilege_part_refuses_every_program_that_is_not_the_install_helper() {
+    let other = LinuxNode
+        .trust_tool(Path::new("/usr/bin/id"))
         .expect("listed in the unit tests");
-    let command = ElevatedCommand::new(&tool, vec![OsString::from("-U")]);
-    assert_eq!(command.arguments(), &[OsString::from("-U")]);
-    assert_eq!(code(LinuxNode.argv_for(&command)), "no-elevation");
+    let command = ElevatedCommand::new(&other, PlanId::from_bytes([7; 16]));
+    assert_eq!(code(LinuxNode.argv_for(&command)), "not-trusted");
+}
+
+#[test]
+fn a_plan_id_is_exactly_32_lowercase_hex_digits_so_it_can_never_be_read_as_an_option_or_a_path() {
+    for bad in [
+        "",
+        "-U",
+        "--help",
+        "../etc/passwd",
+        "00112233445566778899AABBCCDDEEFF",
+        "00112233445566778899aabbccddeef",
+        "00112233445566778899aabbccddeeff0",
+        "0011223344556677 8899aabbccddeeff",
+    ] {
+        assert!(PlanId::from_hex(bad).is_none(), "{bad}");
+    }
+    let id = PlanId::from_bytes([0xab; 16]);
+    assert_eq!(PlanId::from_hex(&id.to_hex()), Some(id));
 }
 
 #[test]

@@ -91,8 +91,8 @@ pub struct Judged {
 }
 
 #[cfg_attr(
-    not(unix),
-    allow(dead_code, reason = "only the unix nodes make these values")
+    not(any(target_os = "linux", target_os = "android")),
+    allow(dead_code, reason = "only the linux nodes make these values so far")
 )]
 impl Judged {
     pub(crate) fn new(handle: OsHandle, device: u64, inode: u64) -> Self {
@@ -146,8 +146,8 @@ pub struct ModuleFolder {
 }
 
 #[cfg_attr(
-    not(unix),
-    allow(dead_code, reason = "only the unix nodes make these values")
+    not(any(target_os = "linux", target_os = "android")),
+    allow(dead_code, reason = "only the linux nodes make these values so far")
 )]
 impl ModuleFolder {
     pub(crate) fn new(folder: Judged, file: OsHandle) -> Self {

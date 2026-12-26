@@ -195,15 +195,23 @@ const SYSTEM_TOOLS: &[&str] = &[
     "/usr/bin/pkaction",
 ];
 
+/// The install helper of this node: the ONLY program the prompt runs with administrator rights (see `linux_privilege`). Unit tests use
+/// the harmless `/usr/bin/true` in its place.
+#[cfg(not(test))]
+pub(crate) const INSTALL_HELPER: &str = "/usr/bin/fs-install-helper";
+#[cfg(test)]
+pub(crate) const INSTALL_HELPER: &str = "/usr/bin/true";
+
 /// The folders the compiled system floor of this node anchors to (each below the compiled system set of the floor). `/usr/sbin` is not one: on a merged-usr system it is a link, and an anchor that is a link is refused.
 const SYSTEM_ANCHORS: &[&str] = &["/usr/bin"];
 
 fn system_tools() -> Vec<PathBuf> {
     #[allow(unused_mut)]
     let mut tools: Vec<PathBuf> = SYSTEM_TOOLS.iter().map(PathBuf::from).collect();
-    // the unit tests of this crate need a real, harmless tool of the host on the list
+    // the install helper is on the list; the unit tests need a real, harmless tool of the host in its place and one that is not the helper
+    tools.push(PathBuf::from(INSTALL_HELPER));
     #[cfg(test)]
-    tools.push(PathBuf::from("/usr/bin/true"));
+    tools.push(PathBuf::from("/usr/bin/id"));
     tools
 }
 

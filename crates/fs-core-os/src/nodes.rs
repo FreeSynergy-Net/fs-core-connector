@@ -153,7 +153,7 @@ mod linux_family {
     use crate::unix_node::UnixNode;
 
     inherit_unix!(LinuxNode);
-    away_parts!(LinuxNode: PrivilegePart, PlacesPart, ProcessesPart, PackageSystemPart);
+    away_parts!(LinuxNode: PlacesPart, ProcessesPart, PackageSystemPart);
     os_node!(LinuxNode, "linux");
 
     inherit_unix!(AndroidNode);

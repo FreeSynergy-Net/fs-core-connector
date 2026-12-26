@@ -18,8 +18,8 @@ pub struct ToolIdentity {
 }
 
 #[cfg_attr(
-    not(unix),
-    allow(dead_code, reason = "only the unix nodes make these values")
+    not(any(target_os = "linux", target_os = "android")),
+    allow(dead_code, reason = "only the linux nodes make these values so far")
 )]
 impl ToolIdentity {
     pub(crate) fn new(path: PathBuf, device: u64, inode: u64) -> Self {
@@ -64,8 +64,8 @@ pub struct TrustedTool {
 }
 
 #[cfg_attr(
-    not(unix),
-    allow(dead_code, reason = "only the unix nodes make these values")
+    not(any(target_os = "linux", target_os = "android")),
+    allow(dead_code, reason = "only the linux nodes make these values so far")
 )]
 impl TrustedTool {
     pub(crate) fn new(identity: ToolIdentity, handle: crate::handle::OsHandle) -> Self {
@@ -113,26 +113,84 @@ pub trait TrustedProgramPart: Sealed {
     }
 }
 
-/// ONE command that needs administrator rights: a judged program and its typed arguments. Only built from a [`TrustedTool`].
+/// The id of one install plan: 128 random bits, written as 32 lowercase hex digits. The ONLY argument an elevated command carries, so no
+/// free text, option or path can reach the program that runs with administrator rights.
+///
+/// ```
+/// let id = fs_core_os::PlanId::from_hex("00112233445566778899aabbccddeeff").expect("32 hex digits");
+/// assert_eq!(id.to_hex(), "00112233445566778899aabbccddeeff");
+/// assert!(fs_core_os::PlanId::from_hex("--help").is_none());
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PlanId([u8; 16]);
+
+impl PlanId {
+    /// The id of these 128 bits (made by the plan store from the sealed random source).
+    #[must_use]
+    pub const fn from_bytes(bytes: [u8; 16]) -> Self {
+        Self(bytes)
+    }
+
+    /// The id read from exactly 32 lowercase hex digits; anything else (an option, a path, upper case, a wrong length) is `None`.
+    #[must_use]
+    pub fn from_hex(text: &str) -> Option<Self> {
+        let digits = text.as_bytes();
+        if digits.len() != 32 {
+            return None;
+        }
+        let mut bytes = [0_u8; 16];
+        let (pairs, _) = digits.as_chunks::<2>();
+        for (slot, pair) in bytes.iter_mut().zip(pairs) {
+            let high = hex_value(pair[0])?;
+            let low = hex_value(pair[1])?;
+            *slot = high << 4 | low;
+        }
+        Some(Self(bytes))
+    }
+
+    /// The 32 lowercase hex digits.
+    #[must_use]
+    pub fn to_hex(&self) -> String {
+        use std::fmt::Write as _;
+        self.0
+            .iter()
+            .fold(String::with_capacity(32), |mut text, byte| {
+                let _ = write!(text, "{byte:02x}");
+                text
+            })
+    }
+}
+
+const fn hex_value(digit: u8) -> Option<u8> {
+    match digit {
+        b'0'..=b'9' => Some(digit - b'0'),
+        b'a'..=b'f' => Some(digit - b'a' + 10),
+        _ => None,
+    }
+}
+
+/// ONE command that needs administrator rights: a judged program and the id of ONE plan. There is no list of free arguments: the
+/// program (the install helper of the family) reads the plan itself as the person and builds its own typed flags. Only built from a
+/// [`TrustedTool`]; the node decides in `argv_for` whether that tool is the helper it runs.
 ///
 /// ```compile_fail,E0451
-/// fn forge(program: fs_core_os::ToolIdentity) -> fs_core_os::ElevatedCommand {
-///     fs_core_os::ElevatedCommand { program, arguments: vec![] }
+/// fn forge(program: fs_core_os::ToolIdentity, plan: fs_core_os::PlanId) -> fs_core_os::ElevatedCommand {
+///     fs_core_os::ElevatedCommand { program, plan }
 /// }
 /// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ElevatedCommand {
     program: ToolIdentity,
-    arguments: Vec<OsString>,
+    plan: PlanId,
 }
 
 impl ElevatedCommand {
-    /// The command: the judged `tool` and its arguments (built by the caller from a reviewed flag list, never free text from a plan).
+    /// The command: the judged `tool` and the plan it is to carry out.
     #[must_use]
-    pub fn new(tool: &TrustedTool, arguments: Vec<OsString>) -> Self {
+    pub fn new(tool: &TrustedTool, plan: PlanId) -> Self {
         Self {
             program: tool.identity.clone(),
-            arguments,
+            plan,
         }
     }
 
@@ -142,10 +200,10 @@ impl ElevatedCommand {
         &self.program
     }
 
-    /// The arguments.
+    /// The plan.
     #[must_use]
-    pub fn arguments(&self) -> &[OsString] {
-        &self.arguments
+    pub const fn plan(&self) -> PlanId {
+        self.plan
     }
 }
 
@@ -160,7 +218,9 @@ pub trait PrivilegePart: Sealed {
     /// The command line that runs this ONE command through the family's prompt (it does not run it).
     ///
     /// # Errors
-    /// `Away` where the family cannot ask (web, ios, android, harmony); `Refused` when the prompt rule is not `auth_admin`.
+    /// `Away` where the family cannot ask (web, ios, android, harmony); `Refused(NotTrusted)` when the command's program is not the
+    /// install helper of the family (the prompt never starts any other program). Honest limit (card): the polkit rule of the helper
+    /// being `auth_admin` is read by a later part that runs `pkaction`; polkit's own default for `pkexec` is `auth_admin` too.
     fn argv_for(&self, _command: &ElevatedCommand) -> Answer<Vec<OsString>> {
         away(AwayReason::NoElevation)
     }
