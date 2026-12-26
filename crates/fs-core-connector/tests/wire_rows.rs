@@ -8,8 +8,9 @@ use std::io::Cursor;
 use std::os::unix::net::UnixStream;
 
 use fs_core_connector::frame::{FrameError, MAX_FRAME, read_frame, write_frame};
-use fs_core_connector::{AcceptRefused, Hello, Message, accept};
+use fs_core_connector::{AcceptRefused, Hello, Message, accept_with_node};
 use fs_core_contract::ConnectionId;
+use fs_core_os::fake::link_pair;
 use fs_core_os::{Refusal, RefusedReason};
 use support::{fake, peer};
 
@@ -90,27 +91,27 @@ fn a_call_layout_is_strict() {
 
 #[test]
 fn a_peer_of_another_user_a_gone_peer_and_an_unmeasurable_peer_are_not_accepted() {
-    let (socket, _other) = UnixStream::pair().unwrap();
+    let (socket, _other) = link_pair().unwrap();
     assert!(matches!(
-        accept(&socket, &fake(Ok(peer()), false)),
+        accept_with_node(&fake(Ok(peer()), false), &socket),
         Err(AcceptRefused::OtherUser)
     ));
     assert!(matches!(
-        accept(
-            &socket,
-            &fake(Err(Refusal::Refused(RefusedReason::Gone)), true)
+        accept_with_node(
+            &fake(Err(Refusal::Refused(RefusedReason::Gone)), true),
+            &socket
         ),
         Err(AcceptRefused::Unmeasurable)
     ));
-    assert!(accept(&socket, &fake(Ok(peer()), true)).is_ok());
+    assert!(accept_with_node(&fake(Ok(peer()), true), &socket).is_ok());
 }
 
 #[test]
 fn every_accepted_connection_has_its_own_random_id() {
-    let (socket, _other) = UnixStream::pair().unwrap();
+    let (socket, _other) = link_pair().unwrap();
     let node = fake(Ok(peer()), true);
-    let first = accept(&socket, &node).unwrap().facts.connection;
-    let second = accept(&socket, &node).unwrap().facts.connection;
+    let first = accept_with_node(&node, &socket).unwrap().facts.connection;
+    let second = accept_with_node(&node, &socket).unwrap().facts.connection;
     assert_ne!(first, second);
     assert_ne!(first.as_bytes(), &[0; 16]);
 }

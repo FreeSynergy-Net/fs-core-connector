@@ -1,7 +1,7 @@
 [package]
 name = "fs-core-os"
 description = "The few OS facts layer 0 needs: the boot id and boot-time counter, the facts of the peer on a Unix socket (read once), the same-user rule, and the check of a private folder (the socket folder)"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"

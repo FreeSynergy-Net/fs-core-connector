@@ -18,7 +18,6 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
-#[cfg(unix)]
 mod accept;
 mod check;
 mod client;
@@ -27,7 +26,8 @@ mod hello;
 mod message;
 mod serve;
 
-#[cfg(unix)]
+#[cfg(fs_core_os_fake)]
+pub use accept::accept_with_node;
 pub use accept::{AcceptRefused, accept};
 pub use check::{Accepted, Checker, ConnectionFacts, Signed};
 pub use client::{CallError, Client};

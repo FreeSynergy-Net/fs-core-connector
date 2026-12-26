@@ -3,7 +3,6 @@
 
 #![allow(dead_code)]
 
-use std::os::unix::net::UnixStream;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
@@ -116,9 +115,10 @@ pub struct Host {
 }
 
 /// Starts a host on one end of a socket pair; the other end is the client's.
-pub fn host() -> (UnixStream, Host) {
-    let (mine, theirs) = UnixStream::pair().unwrap();
-    let accepted: Accepted = fs_core_connector::accept(&mine, &fake(Ok(peer()), true)).unwrap();
+pub fn host() -> (fs_core_os::Link, Host) {
+    let (mine, theirs) = fs_core_os::fake::link_pair().unwrap();
+    let accepted: Accepted =
+        fs_core_connector::accept_with_node(&fake(Ok(peer()), true), &mine).unwrap();
     let (echo, audit) = (Arc::new(Echo::default()), Arc::new(Record::default()));
     let (e, a) = (echo.clone(), audit.clone());
     let thread = std::thread::spawn(move || {

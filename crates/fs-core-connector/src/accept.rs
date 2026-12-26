@@ -1,11 +1,9 @@
 //! Accepting a connection: measure the peer ONCE, refuse another user, make the id of the connection.
 //!
-//! Pattern: Strategy (the lookup of the peer is a port, so the refusals are testable without a second user). Deviation: none.
-
-use std::os::unix::net::UnixStream;
+//! Pattern: Strategy over the node of this build (the peer part of `fs-core-os`; a test run with the fake cfg can script it). Deviation: none.
 
 use fs_core_contract::ConnectionId;
-use fs_core_os::OsNode;
+use fs_core_os::{Link, OsNode};
 
 use crate::{Accepted, ConnectionFacts};
 
@@ -21,22 +19,32 @@ pub enum AcceptRefused {
     NoRandom,
 }
 
-/// Accepts a connection: measures the peer through the PEER PART of `node` (read once, from the socket's own descriptor), refuses a
-/// peer of another user, makes the 128-bit id from the system's secure source (`fs_core_os::random`, never a parameter). The node is
-/// sealed: only the nodes of `fs-core-os` (and, in a test run with the fake cfg, its fakes) can be passed, so no caller can hand in
-/// invented peer facts:
-///
-/// ```compile_fail,E0277
-/// struct Mine;
-/// impl fs_core_os::PeerPart for Mine {}
-/// ```
+/// Accepts a connection: measures the peer through the PEER PART of the node of this build (read once, from the stream's OWN end,
+/// never from what a link reports), refuses a peer of another user, makes the 128-bit id from the system's secure source
+/// (`fs_core_os::random`, never a parameter). No sealed part is a parameter of this function: the node is the one `fs-core-os` picks
+/// by the target, so no caller can hand in invented peer facts. A family without a peer part (or without a process id) refuses every
+/// connection: fail closed.
 ///
 /// # Errors
 /// [`AcceptRefused`].
-pub fn accept(socket: &UnixStream, node: &dyn OsNode) -> Result<Accepted, AcceptRefused> {
+pub fn accept(link: &Link) -> Result<Accepted, AcceptRefused> {
+    accept_on(fs_core_os::this_node(), link)
+}
+
+/// The same on a scripted node, for the rows of a test run with the fake cfg (`RUSTFLAGS="--cfg fs_core_os_fake"`); it does not exist in
+/// any other build.
+///
+/// # Errors
+/// [`AcceptRefused`].
+#[cfg(fs_core_os_fake)]
+pub fn accept_with_node(node: &dyn OsNode, link: &Link) -> Result<Accepted, AcceptRefused> {
+    accept_on(node, link)
+}
+
+fn accept_on(node: &dyn OsNode, link: &Link) -> Result<Accepted, AcceptRefused> {
     let peer = node
         .peer()
-        .peer_of(std::os::fd::AsFd::as_fd(socket))
+        .peer_of(link.end())
         .map_err(|_| AcceptRefused::Unmeasurable)?;
     if !node.peer().is_same_user(&peer).unwrap_or(false) {
         return Err(AcceptRefused::OtherUser);
