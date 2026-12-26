@@ -119,3 +119,26 @@ fn the_android_node_has_the_peer_and_the_clock_and_everything_else_of_a_desktop_
         "not-answered"
     );
 }
+
+#[test]
+fn the_android_node_takes_the_shared_parts_through_the_linux_node() {
+    use crate::parts::{KeyFilePart as _, LinkPart as _, PrivateFolderPart as _};
+    use std::os::unix::fs::PermissionsExt as _;
+    let bench = tempfile::tempdir_in(env!("CARGO_MANIFEST_DIR")).expect("bench");
+    std::fs::set_permissions(bench.path(), std::fs::Permissions::from_mode(0o700)).expect("chmod");
+    // the private folder, the key file and the link kind answer like the linux node's
+    let folder = AndroidNode.open_private(bench.path()).expect("folder");
+    AndroidNode
+        .write_key(&folder, OsStr::new("door.key"), b"seed")
+        .expect("created");
+    assert_eq!(
+        LinuxNode
+            .read_key(&folder, OsStr::new("door.key"))
+            .expect("read through linux"),
+        b"seed"
+    );
+    assert_eq!(
+        AndroidNode.kind().expect("kind"),
+        LinuxNode.kind().expect("kind")
+    );
+}

@@ -195,16 +195,30 @@ fn the_reading_is_strict() {
 /// it delegates to, `None` for the shared Unix node that delegates to nobody).
 fn code_nodes() -> Vec<(String, String, Option<&'static str>)> {
     let text = include_str!("nodes.rs");
-    let inherits: Vec<&str> = text
+    // the node a code node takes its shared parts from: `inherit_unix!(T)` = unix, `inherit_linux!(T)` = linux
+    let inherits: Vec<(&str, &'static str)> = text
         .lines()
-        .filter_map(|l| l.trim().strip_prefix("inherit_unix!(")?.strip_suffix(");"))
+        .filter_map(|l| {
+            let l = l.trim();
+            l.strip_prefix("inherit_unix!(")
+                .and_then(|r| r.strip_suffix(");"))
+                .map(|ty| (ty, "unix"))
+                .or_else(|| {
+                    l.strip_prefix("inherit_linux!(")
+                        .and_then(|r| r.strip_suffix(");"))
+                        .map(|ty| (ty, "linux"))
+                })
+        })
         .collect();
     text.lines()
         .filter_map(|l| {
             let inner = l.trim().strip_prefix("os_node!(")?.strip_suffix(");")?;
             let (ty, name) = inner.split_once(", ")?;
             let name = name.trim_matches('"');
-            let parent = inherits.contains(&ty).then_some("unix");
+            let parent = inherits
+                .iter()
+                .find(|(inherited, _)| *inherited == ty)
+                .map(|(_, parent)| *parent);
             Some((ty.to_owned(), name.to_owned(), parent))
         })
         .collect()
@@ -242,6 +256,6 @@ fn the_nodes_that_skip_a_level_are_named_here() {
             (delegates_to? != chain[1]).then_some(name)
         })
         .collect();
-    // android delegates to the shared Unix node although the tree puts it under linux (card in the CHECKLIST of this crate)
-    assert_eq!(skipping, vec!["android".to_owned()]);
+    // no node skips a level: android delegates to the linux node like the tree says
+    assert!(skipping.is_empty(), "{skipping:?}");
 }

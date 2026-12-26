@@ -9,28 +9,44 @@
 use crate::node::OsNode;
 #[cfg(not(all(unix, not(target_env = "ohos"))))]
 use crate::node::RootNode;
-/// Implements the parts a node takes from the shared Unix node.
+/// Implements the parts a node takes from the node it extends: the private folder, the key file and the kind of link.
 #[cfg(unix)]
-macro_rules! inherit_unix {
-    ($node:ty) => {
+macro_rules! inherit_from {
+    ($node:ty, $parent:expr) => {
         impl PrivateFolderPart for $node {
             fn open_private(&self, folder: &Path) -> Answer<PrivateFolder> {
-                UnixNode.open_private(folder)
+                $parent.open_private(folder)
             }
         }
         impl KeyFilePart for $node {
             fn read_key(&self, folder: &PrivateFolder, name: &OsStr) -> Answer<Vec<u8>> {
-                UnixNode.read_key(folder, name)
+                $parent.read_key(folder, name)
             }
             fn write_key(&self, folder: &PrivateFolder, name: &OsStr, bytes: &[u8]) -> Answer<()> {
-                UnixNode.write_key(folder, name, bytes)
+                $parent.write_key(folder, name, bytes)
             }
         }
         impl LinkPart for $node {
             fn kind(&self) -> Answer<LinkKind> {
-                UnixNode.kind()
+                $parent.kind()
             }
         }
+    };
+}
+
+/// A node that extends the shared Unix node.
+#[cfg(unix)]
+macro_rules! inherit_unix {
+    ($node:ty) => {
+        inherit_from!($node, UnixNode);
+    };
+}
+
+/// A node that extends the Linux node (which itself takes the shared parts from the Unix node): the tree puts it below `linux`.
+#[cfg(any(target_os = "linux", target_os = "android"))]
+macro_rules! inherit_linux {
+    ($node:ty) => {
+        inherit_from!($node, LinuxNode);
     };
 }
 
@@ -160,7 +176,7 @@ mod linux_family {
     away_parts!(LinuxNode: PlacesPart, ProcessesPart, PackageSystemPart);
     os_node!(LinuxNode, "linux");
 
-    inherit_unix!(AndroidNode);
+    inherit_linux!(AndroidNode);
     away_parts!(AndroidNode: TrustedPathPart, TrustedProgramPart, ProcessImagePart, FileHandlePart, ModuleFolderPart,
         PrivilegePart, PlacesPart, ProcessesPart, PackageSystemPart);
     os_node!(AndroidNode, "android");
