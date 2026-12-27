@@ -30,7 +30,6 @@ mod refusal;
 mod values;
 
 pub use draft::{PLAN_MAX, PlanBytes, PlanDraft};
-pub use fs_core_os::RepoId;
 pub use plan::InstallPlan;
 pub use refusal::{PlanRefusalReason, PlanRefused};
 pub use values::{StagedDigest, StagedName};

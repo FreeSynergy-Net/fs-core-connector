@@ -6,7 +6,8 @@
 use fs_core_value::CheckedName as _;
 
 use crate::test_plan::{DIGEST, good, id};
-use crate::{InstallPlan, RepoId, StagedDigest, StagedName};
+use crate::{InstallPlan, StagedDigest, StagedName};
+use fs_core_os::RepoId;
 
 fn draft() -> crate::PlanDraft {
     use fs_core_os::PackageSystemName;
