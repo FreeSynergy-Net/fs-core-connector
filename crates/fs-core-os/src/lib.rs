@@ -18,6 +18,8 @@
 mod android_node;
 mod away;
 mod boot;
+#[cfg(any(target_os = "linux", target_os = "android"))]
+mod distro;
 #[cfg(fs_core_os_fake)]
 pub mod fake;
 mod handle;
@@ -96,6 +98,8 @@ use {
     trusted_path::{Target, TrustedPathRefusal, check_trusted_path},
     trusted_program::{ProgramRefusal, trust_system_tool},
 };
+#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
+mod test_distro;
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
 mod test_linux_node;
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
