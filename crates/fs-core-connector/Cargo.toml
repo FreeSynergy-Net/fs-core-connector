@@ -21,3 +21,4 @@ fs-core-os = { version = "0.1.0", path = "../fs-core-os" }
 
 [dev-dependencies]
 fs-core-time = { version = "0.3.0", registry = "freesynergy" }
+fs-core-command = { version = "0.3.0", registry = "freesynergy" }
