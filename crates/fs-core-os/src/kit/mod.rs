@@ -19,5 +19,6 @@ pub use fake_package::FakePackageSystem;
 pub use folder::{Bench, bench_folder};
 pub use rows_package::{
     check_package_origin, check_package_system, check_package_work, check_prepared_drop,
+    check_switching_defaults,
 };
 pub use staged::staged;

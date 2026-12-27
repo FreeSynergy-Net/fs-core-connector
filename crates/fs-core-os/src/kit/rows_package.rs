@@ -2,9 +2,11 @@
 //!
 //! Pattern: Conformance suite - one function per row. Moved from the kit of `fs-kernel-os` 0.10.0 with the fake package system.
 
-use fs_core_value::PackageName;
+use fs_core_value::{PackageName, Version};
 
-use crate::{Origin, PackageSystem, PackageWork, Presence};
+use crate::{
+    Origin, OsRefusal, OsRefusalKind, PackageSystem, PackageWork, Presence, Privilege, RootRun,
+};
 
 /// K8: a package system answers absent, present with its version, or an error; "cannot ask" is never absent.
 #[must_use]
@@ -107,6 +109,32 @@ pub fn check_prepared_drop(
     }
     if leftover() != before {
         broken.push("K14 a dropped prepared file leaves nothing behind");
+    }
+    broken
+}
+
+/// K15: what a package system does not override fails closed: it keeps no older version, a downgrade is `Unsupported`, and nothing is
+/// tidied. A kind that keeps versions overrides all of them.
+///
+/// # Panics
+/// Never: the version it asks for is a fixed text.
+#[must_use]
+pub fn check_switching_defaults(
+    system: &dyn PackageSystem,
+    name: &PackageName,
+    privilege: &dyn Privilege,
+) -> Vec<&'static str> {
+    let mut broken = Vec::new();
+    if system.kept(name) != Ok(Vec::new()) {
+        broken.push("K15 a system that keeps nothing says it keeps no version");
+    }
+    let to = Version::parse("0.0.1").expect("a version");
+    let refused = system.downgrade(name, &to, RootRun::new(privilege));
+    if refused.as_ref().err().map(OsRefusal::kind) != Some(OsRefusalKind::Unsupported) {
+        broken.push("K15 a downgrade of a system that keeps nothing is unsupported, never done");
+    }
+    if system.settle(name, &to).is_err() {
+        broken.push("K15 a system with nothing to tidy settles without error");
     }
     broken
 }
