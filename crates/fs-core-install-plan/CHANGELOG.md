@@ -1,0 +1,5 @@
+# Changelog
+
+## 0.1.0
+
+- (written with AI help, Claude Sonnet 5.5; security class) First head, moved from the module repo (`fs-module-packages-plan`, local): the plan format `fs-install-plan/1`, the writer `PlanDraft` (renders the one canonical text, reads it back through the reader, names the id `PlanId::of_plan`), the reader `InstallPlan::read(id, bytes)` (closed typed struct, content address checked, one equal refusal outward, the reason for the audit only), the typed values `StagedDigest`, `StagedName` and `RepoSource`, and the new key `source` (the repository the package comes from; the helper hands it to the order). Rows: the good plan, an unknown, a missing, a duplicate and a wrongly typed key, the format first, another id, a package that is a path, an option or a file, a bad version, a system other than rpm, a source that is no repository id, a digest, a staged name that is a path, the domain separation of the id, the writer renders what the reader takes. The one TOML reader is `fs-core-format-toml` (the format family).

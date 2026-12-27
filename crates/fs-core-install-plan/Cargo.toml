@@ -1,0 +1,22 @@
+[package]
+name = "fs-core-install-plan"
+description = "The plan of ONE install: the closed typed record the package service writes, the door signs and the install helper reads once; the one text format (fs-install-plan/1), its writer and its reader, and the id that is the content address of the plan"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors = ["FreeSynergy <support@freesynergy.net>"]
+repository = "https://github.com/FreeSynergy-Net/fs-core-connector"
+publish = ["freesynergy"]
+
+[dependencies]
+# The package system name and the plan id (`PlanId::of_plan`, the ONE definition of the content address).
+fs-core-os = { version = "0.1.0", path = "../fs-core-os" }
+# `PackageName`, `Version` and `Digest` (the release that holds them is 0.6.0: the requirement is raised with it).
+fs-core-value = { version = "0.3.0", registry = "freesynergy" }
+serde = { version = "1", features = ["derive"] }
+# The one reader of a TOML text: the first key `format`, then a closed typed struct.
+fs-core-format-toml = { version = "0.1.0", registry = "freesynergy" }
+
+[dev-dependencies]
+sha2 = "0.11"
