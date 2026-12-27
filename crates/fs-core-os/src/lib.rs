@@ -63,6 +63,7 @@ mod windows_node;
 
 pub use away::{Answer, AwayReason, Refusal, RefusedReason, away};
 pub use boot::BootClock;
+pub use fs_core_value::{CheckedName, PackageName, Version};
 pub use handle::{OsBorrowed, OsHandle};
 pub use node::{OsNode, RootNode};
 #[cfg(unix)]
@@ -71,11 +72,10 @@ pub use nodes::this_node;
 pub use package_system::{
     ALLOWED_FLAGS, Anchor, Argument, BUFFER_BYTES, ElevatedRun, ElevationEnd, ElevationStage,
     Ended, Fact, Fingerprint, Finished, InstallScope, KeyId, Launch, MAX_BYTES, MAX_FILES,
-    MAX_LINES, NAME_MAX, NameProblem, Native, Order, Origin, OsRefusal, OsRefusalKind,
-    PACKAGE_STATE, PackageFiles, PackageName, PackageNameRefusal, PackageSystem, PackageSystemName,
-    PackageWork, PlaceRefusal, Pre, Prepared, Presence, PrivatePath, Privilege, RepoId, RootRun,
-    RunOutput, SignatureClaim, Stage, Staged, SystemVersion, TailBuffer, Together, Version,
-    parts_are_plain,
+    MAX_LINES, NAME_MAX, Native, Order, Origin, OsRefusal, OsRefusalKind, PACKAGE_STATE,
+    PackageFiles, PackageSystem, PackageSystemName, PackageWork, PlaceRefusal, Prepared, Presence,
+    PrivatePath, Privilege, RepoId, RootRun, RunOutput, SignatureClaim, Staged, SystemVersion,
+    TailBuffer, Together, parts_are_plain,
 };
 pub use parts::{
     BootClockPart, Duplex, ElevatedCommand, FileHandlePart, ImageIdentity, Install, Judged,

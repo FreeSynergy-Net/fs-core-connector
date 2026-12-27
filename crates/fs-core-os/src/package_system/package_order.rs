@@ -40,7 +40,7 @@ impl<'a> Order<'a> {
     /// The version the command names.
     #[must_use]
     pub fn version(&self) -> Version {
-        self.version
+        self.version.clone()
     }
 
     /// The measured bytes with their proof. Its withdrawal is the cancel.

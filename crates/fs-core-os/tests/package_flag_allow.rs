@@ -6,6 +6,7 @@
 
 use std::path::Path;
 
+use fs_core_os::CheckedName as _;
 use fs_core_os::{
     ALLOWED_FLAGS, Argument, ElevatedRun, OsRefusalKind, PackageName, RepoId, TrustedTool,
 };

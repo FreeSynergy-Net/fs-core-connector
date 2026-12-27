@@ -8,6 +8,8 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
+use fs_core_value::CheckedName as _;
+
 use super::{Anchor, OsRefusal, PackageName, RepoId};
 
 /// Pattern: Value Object - a regular file that lies inside a private place: below the place (the place itself is a folder, so never one) and no

@@ -6,6 +6,8 @@
 use std::collections::BTreeMap;
 use std::sync::{MutexGuard, PoisonError};
 
+use fs_core_value::CheckedName as _;
+
 use super::{Native, Start, is_at};
 use super::{Order, OsRefusal, PackageName, PackageSystem, Presence, Privilege, RootRun};
 

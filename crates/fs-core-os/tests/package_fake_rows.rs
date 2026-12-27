@@ -4,6 +4,7 @@
 //! through its row and the row must name the break.
 #![cfg(fs_core_os_fake)]
 
+use fs_core_os::CheckedName as _;
 use fs_core_os::kit::{
     FakePackageSystem, check_package_origin, check_package_system, check_package_work,
 };

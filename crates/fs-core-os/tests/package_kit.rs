@@ -5,6 +5,7 @@
 
 use std::sync::{Arc, Mutex};
 
+use fs_core_os::CheckedName as _;
 use fs_core_os::kit::{Agreeing, bench_folder, staged};
 use fs_core_os::{Argument, ElevatedRun, Ended, PackageName, Privilege as _, TrustedTool};
 
@@ -15,7 +16,7 @@ fn run() -> ElevatedRun {
         vec![
             Argument::Flag("remove"),
             Argument::EndOfOptions,
-            Argument::Package(PackageName::new("tasks").unwrap()),
+            Argument::Package(PackageName::parse("tasks").unwrap()),
         ],
     )
     .expect("a tool of the system")

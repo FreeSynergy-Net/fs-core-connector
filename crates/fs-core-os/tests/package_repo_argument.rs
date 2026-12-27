@@ -3,6 +3,7 @@
 #![cfg(all(unix, fs_core_os_fake))]
 #![allow(clippy::result_large_err)]
 
+use fs_core_os::CheckedName as _;
 use fs_core_os::{Argument, ElevatedRun, OsRefusalKind, PackageName, RepoId, TrustedTool};
 
 fn tool() -> TrustedTool {
@@ -50,7 +51,7 @@ fn the_flag_has_the_form_the_tool_reads_and_keeps_its_place_before_the_marker() 
             repo("fedora"),
             repo("updates"),
             Argument::EndOfOptions,
-            Argument::Package(PackageName::new("tasks").unwrap()),
+            Argument::Package(PackageName::parse("tasks").unwrap()),
         ],
     )
     .unwrap();
@@ -85,7 +86,7 @@ fn every_option_after_the_marker_is_refused_a_flag_too() {
         vec![
             Argument::EndOfOptions,
             Argument::Flag("-y"),
-            Argument::Package(PackageName::new("tasks").unwrap()),
+            Argument::Package(PackageName::parse("tasks").unwrap()),
         ],
     )
     .unwrap_err();
@@ -97,7 +98,7 @@ fn every_option_after_the_marker_is_refused_a_flag_too() {
             vec![
                 Argument::Flag("-y"),
                 Argument::EndOfOptions,
-                Argument::Package(PackageName::new("tasks").unwrap()),
+                Argument::Package(PackageName::parse("tasks").unwrap()),
             ],
         )
         .is_ok()
