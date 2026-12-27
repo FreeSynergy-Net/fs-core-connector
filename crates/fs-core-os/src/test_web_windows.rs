@@ -8,7 +8,7 @@ use std::path::Path;
 
 use crate::linux_node::{INSTALL_HELPER, LinuxNode};
 use crate::parts::{ElevatedCommand, PlanId, TrustedProgramPart as _};
-use crate::{OsNode, WebNode, WindowsNode};
+use crate::{HarmonyNode, OsNode, WebNode, WindowsNode};
 
 fn code<T>(answer: Result<T, crate::Refusal>) -> &'static str {
     answer.err().map_or("answered", crate::Refusal::code)
@@ -36,6 +36,31 @@ fn command() -> ElevatedCommand {
 fn the_nodes_are_named_like_the_data_tree() {
     assert_eq!(WebNode.name(), "web");
     assert_eq!(WindowsNode.name(), "windows");
+    assert_eq!(HarmonyNode.name(), "harmony");
+}
+
+#[test]
+fn harmony_is_away_in_every_part_and_never_the_linux_answer() {
+    let one = std::fs::File::open("/dev/null").expect("a file");
+    assert_eq!(
+        code(HarmonyNode.peer().peer_of(one.as_fd())),
+        "not-answered"
+    );
+    assert_eq!(
+        code(HarmonyNode.peer().is_same_user(&facts())),
+        "not-answered"
+    );
+    assert_eq!(code(HarmonyNode.privilege().can_ask()), "no-elevation");
+    assert_eq!(code(HarmonyNode.boot_clock().boot_ticks()), "not-answered");
+    assert_eq!(
+        code(
+            HarmonyNode
+                .trusted_program()
+                .trust_tool(Path::new("/usr/bin/pkexec"))
+        ),
+        "not-answered"
+    );
+    assert_eq!(code(HarmonyNode.package_system().systems()), "not-answered");
 }
 
 #[test]

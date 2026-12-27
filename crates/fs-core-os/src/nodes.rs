@@ -3,11 +3,11 @@
 //! Pattern: Composite (the family tree) + Null Object - a child node implements every part: what it inherits it delegates to its
 //! parent (a macro writes the delegation once), what is its own it overrides (in its own file), what nobody gave is the root's
 //! `Away`. `this_node` picks ONE node by the TARGET of the build, never by an environment variable, a setting or a flag: a Linux or
-//! Android build (not harmony's `ohos`) gets the Linux node, an apple build the apple node, another Unix build the shared Unix node,
-//! every other family the root (all away).
+//! Android build (not harmony's `ohos`) gets the Linux node, a harmony build (`ohos`) its own node (every part away, never the Linux
+//! answer), an apple build the apple node, another Unix build the shared Unix node, every other family the root (all away).
 
 use crate::node::OsNode;
-#[cfg(not(all(unix, not(target_env = "ohos"))))]
+#[cfg(all(not(unix), not(target_env = "ohos")))]
 use crate::node::RootNode;
 /// Implements the parts a node takes from the node it extends: the private folder, the key file and the kind of link.
 #[cfg(unix)]
@@ -213,7 +213,11 @@ pub fn this_node() -> &'static dyn OsNode {
     {
         &crate::unix_node::UnixNode
     }
-    #[cfg(not(all(unix, not(target_env = "ohos"))))]
+    #[cfg(target_env = "ohos")]
+    {
+        &crate::harmony_node::HarmonyNode
+    }
+    #[cfg(all(not(unix), not(target_env = "ohos")))]
     {
         &RootNode
     }
