@@ -2,6 +2,7 @@
 
 Each crate keeps its own CHECKLIST.md; this file holds the cards that belong to the repo as a whole.
 
+- [ ] Card (27.12.2026): `fs-core-os` uses `PackageName` and `Version` from `fs-core-value`, which hold them only from the release 0.6.0 (the release line of fs-core-registry and fs-core-value: 0.4.0 Weekday, 0.5.0 Outcome, 0.6.0 the package values). Until that release is in the index the manifest asks `0.3.0` as the path-patch requirement of the local build; in the same step as the 0.6.0 release commit the requirement of `fs-core-os` becomes `0.6.0` and the lock is made from the index. The package kit (`kit`, `made_up_for_kit`) and the flag list wait in the same wave.
 - [ ] Card (26.12.2026): `fs-core-value`, `fs-core-command` and `fs-core-time` (with `BootId`, `Ticks`, `TicksSource`) are not published yet; until it is, the workspace builds them through a local `--config` aid (a `[patch.freesynergy]` file kept outside the repo), and `Cargo.lock` holds them without a registry source. Rebuild the lock against the registry after the first publish.
 - [ ] Card (26.12.2026): Windows transport (named pipes) and the Windows rules of `fs-core-os` (every Unix-only item is gated; a Windows run has not been proven yet).
 - [ ] Card (26.12.2026): every write word checks `Verified::writes_allowed` (a write while writes are stopped is refused, a read passes): the registry dispatch declares each word read or write, and the check is made once in its dispatch.

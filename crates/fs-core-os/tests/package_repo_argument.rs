@@ -3,8 +3,8 @@
 #![cfg(all(unix, fs_core_os_fake))]
 #![allow(clippy::result_large_err)]
 
-use fs_core_os::CheckedName as _;
-use fs_core_os::{Argument, ElevatedRun, OsRefusalKind, PackageName, RepoId, TrustedTool};
+use fs_core_os::{Argument, ElevatedRun, OsRefusalKind, RepoId, TrustedTool};
+use fs_core_value::{CheckedName as _, PackageName};
 
 fn tool() -> TrustedTool {
     TrustedTool::made_up_for_kit(std::path::Path::new("/usr/bin/dnf5"))

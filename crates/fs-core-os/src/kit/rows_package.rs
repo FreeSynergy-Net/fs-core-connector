@@ -2,7 +2,9 @@
 //!
 //! Pattern: Conformance suite - one function per row. Moved from the kit of `fs-kernel-os` 0.10.0 with the fake package system.
 
-use crate::{Origin, PackageName, PackageSystem, PackageWork, Presence};
+use fs_core_value::PackageName;
+
+use crate::{Origin, PackageSystem, PackageWork, Presence};
 
 /// K8: a package system answers absent, present with its version, or an error; "cannot ask" is never absent.
 #[must_use]

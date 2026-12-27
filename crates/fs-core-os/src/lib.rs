@@ -63,7 +63,6 @@ mod windows_node;
 
 pub use away::{Answer, AwayReason, Refusal, RefusedReason, away};
 pub use boot::BootClock;
-pub use fs_core_value::{CheckedName, PackageName, Version};
 pub use handle::{OsBorrowed, OsHandle};
 pub use node::{OsNode, RootNode};
 #[cfg(unix)]

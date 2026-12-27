@@ -5,9 +5,9 @@
 use std::collections::BTreeMap;
 
 use crate::OsRefusal;
-use crate::PackageName;
 use crate::Presence;
 use fs_core_value::CheckedName as _;
+use fs_core_value::PackageName;
 
 use crate::{Launch, Origin, PackageSystem, PackageSystemName, PackageWork, Prepared};
 

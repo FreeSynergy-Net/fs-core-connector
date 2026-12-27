@@ -5,9 +5,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use fs_core_os::CheckedName as _;
 use fs_core_os::kit::{Agreeing, bench_folder, staged};
-use fs_core_os::{Argument, ElevatedRun, Ended, PackageName, Privilege as _, TrustedTool};
+use fs_core_os::{Argument, ElevatedRun, Ended, Privilege as _, TrustedTool};
+use fs_core_value::{CheckedName as _, PackageName};
 
 fn run() -> ElevatedRun {
     let tool = TrustedTool::made_up_for_kit(std::path::Path::new("/usr/bin/apt-get"));
