@@ -40,6 +40,34 @@ fn a_tool_on_the_compiled_list_is_trusted_and_a_tool_off_it_is_refused_whatever_
 }
 
 #[test]
+fn the_closed_list_holds_the_package_tools_the_kinds_run_and_no_launcher() {
+    let tools = crate::linux_node::SYSTEM_TOOLS;
+    for needed in [
+        "/usr/bin/rpm",
+        "/usr/bin/dpkg",
+        "/usr/bin/dnf5",
+        "/usr/bin/apt-get",
+        "/usr/bin/pkexec",
+    ] {
+        assert!(tools.contains(&needed), "{needed} is on the list");
+    }
+    // a link is never trusted, so the list names real files; a shell, an interpreter or a launcher is never on it
+    for listed in tools {
+        let name = Path::new(listed)
+            .file_name()
+            .and_then(OsStr::to_str)
+            .expect("a name");
+        assert!(
+            ![
+                "sh", "bash", "dash", "env", "python3", "perl", "sudo", "dnf"
+            ]
+            .contains(&name),
+            "{listed} must not be on the list"
+        );
+    }
+}
+
+#[test]
 fn a_launcher_is_refused_even_by_name_alone_and_the_caller_cannot_widen_the_list() {
     // the trait has no list or anchor argument: there is nothing to widen
     assert_eq!(

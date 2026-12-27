@@ -23,6 +23,8 @@ pub mod fake;
 mod handle;
 #[cfg(unix)]
 mod key_sweep;
+#[cfg(fs_core_os_fake)]
+pub mod kit;
 #[cfg(unix)]
 mod link_unix;
 #[cfg(any(target_os = "linux", target_os = "android"))]
@@ -33,6 +35,7 @@ mod linux_privilege;
 mod module_folder;
 mod node;
 mod nodes;
+mod package_system;
 mod parts;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 mod peer;
@@ -65,6 +68,15 @@ pub use node::{OsNode, RootNode};
 #[cfg(unix)]
 pub use nodes::local_link;
 pub use nodes::this_node;
+pub use package_system::{
+    ALLOWED_FLAGS, Anchor, Argument, BUFFER_BYTES, ElevatedRun, ElevationEnd, ElevationStage,
+    Ended, Fact, Fingerprint, Finished, InstallScope, KeyId, Launch, MAX_BYTES, MAX_FILES,
+    MAX_LINES, NAME_MAX, NameProblem, Native, Order, Origin, OsRefusal, OsRefusalKind,
+    PACKAGE_STATE, PackageFiles, PackageName, PackageNameRefusal, PackageSystem, PackageSystemName,
+    PackageWork, PlaceRefusal, Pre, Prepared, Presence, PrivatePath, Privilege, RepoId, RootRun,
+    RunOutput, SignatureClaim, Stage, Staged, SystemVersion, TailBuffer, Together, Version,
+    parts_are_plain,
+};
 pub use parts::{
     BootClockPart, Duplex, ElevatedCommand, FileHandlePart, ImageIdentity, Install, Judged,
     KeyFilePart, Link, LinkKind, LinkPart, ModuleFolder, ModuleFolderPart, PACKAGED_MODULES,

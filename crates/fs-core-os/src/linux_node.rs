@@ -194,11 +194,13 @@ impl ModuleFolderPart for LinuxNode {
 
 /// The closed list of this node: the system tools that may run as root (the package tools and the prompt tool). It is DATA of the
 /// family, compiled in: a caller passes no list, so no caller can widen it. The distro card narrows it per distro (`rpm` on fedora,
-/// `dpkg` on debian, `pacman` on arch) and answers it Away for an unknown distro.
-const SYSTEM_TOOLS: &[&str] = &[
+/// `dpkg` and `apt-get` on debian, `dnf5` on fedora, `pacman` on arch; `/usr/bin/dnf` is a link to `dnf5` and a link is never trusted, so the real file is listed) and answers it Away for an unknown distro.
+pub(crate) const SYSTEM_TOOLS: &[&str] = &[
     "/usr/bin/rpm",
     "/usr/bin/dpkg",
     "/usr/bin/pacman",
+    "/usr/bin/dnf5",
+    "/usr/bin/apt-get",
     "/usr/bin/pkexec",
     "/usr/bin/pkaction",
 ];

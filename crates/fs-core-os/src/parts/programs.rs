@@ -72,6 +72,26 @@ impl TrustedTool {
         Self { identity, handle }
     }
 
+    /// TEST DOUBLE, only behind the cfg `fs_core_os_fake` (a release build with it does not compile): a tool made up for a test, with NO
+    /// judgement. Its identity is `path` and the device and inode of the file it holds open (the file `path` when there is one, else
+    /// `/dev/null`), so a row can run a pretended privilege that records it.
+    ///
+    /// # Panics
+    /// When neither the file nor `/dev/null` can be opened.
+    #[cfg(all(fs_core_os_fake, unix))]
+    #[must_use]
+    pub fn made_up_for_kit(path: &std::path::Path) -> Self {
+        use std::os::unix::fs::MetadataExt as _;
+        let file = std::fs::File::open(path)
+            .or_else(|_| std::fs::File::open("/dev/null"))
+            .expect("a file to hold open");
+        let meta = file.metadata().expect("the facts of the open file");
+        Self::new(
+            ToolIdentity::new(path.to_path_buf(), meta.dev(), meta.ino()),
+            file.into(),
+        )
+    }
+
     /// The path, device and inode of the judged file.
     #[must_use]
     pub const fn identity(&self) -> &ToolIdentity {
