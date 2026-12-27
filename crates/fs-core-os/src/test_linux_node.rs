@@ -85,7 +85,8 @@ fn the_privilege_line_is_pkexec_the_install_helper_and_the_plan_id_and_nothing_e
     let helper = LinuxNode
         .trust_tool(Path::new(INSTALL_HELPER))
         .expect("the helper is on the list (the harmless tool in unit tests)");
-    let plan = PlanId::from_hex("00112233445566778899aabbccddeeff").expect("hex");
+    let plan = PlanId::from_hex("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff")
+        .expect("hex");
     let line = LinuxNode
         .argv_for(&ElevatedCommand::new(&helper, plan))
         .expect("the helper is asked for");
@@ -94,7 +95,7 @@ fn the_privilege_line_is_pkexec_the_install_helper_and_the_plan_id_and_nothing_e
         vec![
             OsString::from("/usr/bin/pkexec"),
             OsString::from(INSTALL_HELPER),
-            OsString::from("00112233445566778899aabbccddeeff"),
+            OsString::from("00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"),
         ]
     );
 }
@@ -104,25 +105,29 @@ fn the_privilege_part_refuses_every_program_that_is_not_the_install_helper() {
     let other = LinuxNode
         .trust_tool(Path::new("/usr/bin/id"))
         .expect("listed in the unit tests");
-    let command = ElevatedCommand::new(&other, PlanId::from_bytes([7; 16]));
+    let command = ElevatedCommand::new(
+        &other,
+        PlanId::from_digest(fs_core_value::Digest::from_bytes([7; 32])),
+    );
     assert_eq!(code(LinuxNode.argv_for(&command)), "not-trusted");
 }
 
 #[test]
-fn a_plan_id_is_exactly_32_lowercase_hex_digits_so_it_can_never_be_read_as_an_option_or_a_path() {
+fn a_plan_id_is_exactly_64_lowercase_hex_digits_so_it_can_never_be_read_as_an_option_or_a_path() {
     for bad in [
         "",
         "-U",
         "--help",
         "../etc/passwd",
-        "00112233445566778899AABBCCDDEEFF",
-        "00112233445566778899aabbccddeef",
-        "00112233445566778899aabbccddeeff0",
-        "0011223344556677 8899aabbccddeeff",
+        "00112233445566778899AABBCCDDEEFF00112233445566778899AABBCCDDEEFF",
+        "00112233445566778899aabbccddeeff",
+        "00112233445566778899aabbccddeeff00112233445566778899aabbccddeef",
+        "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff0",
+        "0011223344556677 8899aabbccddeeff00112233445566778899aabbccddeeff",
     ] {
         assert!(PlanId::from_hex(bad).is_none(), "{bad}");
     }
-    let id = PlanId::from_bytes([0xab; 16]);
+    let id = PlanId::from_digest(fs_core_value::Digest::from_bytes([0xab; 32]));
     assert_eq!(PlanId::from_hex(&id.to_hex()), Some(id));
 }
 

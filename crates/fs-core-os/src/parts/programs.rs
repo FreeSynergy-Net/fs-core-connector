@@ -133,59 +133,44 @@ pub trait TrustedProgramPart: Sealed {
     }
 }
 
-/// The id of one install plan: 128 random bits, written as 32 lowercase hex digits. The ONLY argument an elevated command carries, so no
-/// free text, option or path can reach the program that runs with administrator rights.
+/// The id of one install plan: the SHA-256 of the signed plan file (with the domain word of the plan format, made by the door), written as
+/// 64 lowercase hex digits. The ONLY argument an elevated command carries, so no free text, option or path can reach the program that runs
+/// with administrator rights, and the person approves exactly the bytes that were signed: a plan changed after the prompt has another id.
+/// Equality is constant-time (it is a digest).
 ///
 /// ```
-/// let id = fs_core_os::PlanId::from_hex("00112233445566778899aabbccddeeff").expect("32 hex digits");
-/// assert_eq!(id.to_hex(), "00112233445566778899aabbccddeeff");
+/// let hex = "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
+/// let id = fs_core_os::PlanId::from_hex(hex).expect("64 hex digits");
+/// assert_eq!(id.to_hex(), hex);
 /// assert!(fs_core_os::PlanId::from_hex("--help").is_none());
+/// assert!(fs_core_os::PlanId::from_hex("00112233445566778899aabbccddeeff").is_none());
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct PlanId([u8; 16]);
+pub struct PlanId(fs_core_value::Digest);
 
 impl PlanId {
-    /// The id of these 128 bits (made by the plan store from the sealed random source).
+    /// The id a digest makes (the digest of the signed plan file: the door computes it from the bytes it verified).
     #[must_use]
-    pub const fn from_bytes(bytes: [u8; 16]) -> Self {
-        Self(bytes)
+    pub const fn from_digest(digest: fs_core_value::Digest) -> Self {
+        Self(digest)
     }
 
-    /// The id read from exactly 32 lowercase hex digits; anything else (an option, a path, upper case, a wrong length) is `None`.
+    /// The digest this id is.
+    #[must_use]
+    pub const fn digest(&self) -> &fs_core_value::Digest {
+        &self.0
+    }
+
+    /// The id read from exactly 64 lowercase hex digits; anything else (an option, a path, upper case, a wrong length) is `None`.
     #[must_use]
     pub fn from_hex(text: &str) -> Option<Self> {
-        let digits = text.as_bytes();
-        if digits.len() != 32 {
-            return None;
-        }
-        let mut bytes = [0_u8; 16];
-        let (pairs, _) = digits.as_chunks::<2>();
-        for (slot, pair) in bytes.iter_mut().zip(pairs) {
-            let high = hex_value(pair[0])?;
-            let low = hex_value(pair[1])?;
-            *slot = high << 4 | low;
-        }
-        Some(Self(bytes))
+        fs_core_value::Digest::parse(text).ok().map(Self)
     }
 
-    /// The 32 lowercase hex digits.
+    /// The 64 lowercase hex digits.
     #[must_use]
     pub fn to_hex(&self) -> String {
-        use std::fmt::Write as _;
-        self.0
-            .iter()
-            .fold(String::with_capacity(32), |mut text, byte| {
-                let _ = write!(text, "{byte:02x}");
-                text
-            })
-    }
-}
-
-const fn hex_value(digit: u8) -> Option<u8> {
-    match digit {
-        b'0'..=b'9' => Some(digit - b'0'),
-        b'a'..=b'f' => Some(digit - b'a' + 10),
-        _ => None,
+        self.0.to_string()
     }
 }
 

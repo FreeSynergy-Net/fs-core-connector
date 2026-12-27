@@ -26,7 +26,10 @@ fn command() -> ElevatedCommand {
     let helper = LinuxNode
         .trust_tool(Path::new(INSTALL_HELPER))
         .expect("the helper is on the list (the harmless tool in unit tests)");
-    ElevatedCommand::new(&helper, PlanId::from_bytes([7; 16]))
+    ElevatedCommand::new(
+        &helper,
+        PlanId::from_digest(fs_core_value::Digest::from_bytes([7; 32])),
+    )
 }
 
 #[test]

@@ -1,7 +1,7 @@
 //! The privilege part of the Linux node: ONE command through polkit's `pkexec`, whose program is fixed to the install helper.
 //!
 //! Pattern: Strategy (the prompt of the family Linux) + Specification (the program of the command must be the helper). The line is
-//! built from constants and one typed value: `pkexec` by its absolute path, the helper by its absolute path, the 32 hex digits of the
+//! built from constants and one typed value: `pkexec` by its absolute path, the helper by its absolute path, the 64 hex digits of the
 //! plan. No free argument exists (`ElevatedCommand` has none), so no option, path or text of a caller can reach `pkexec` or the helper.
 //! Nothing here starts anything and nothing reads the environment.
 
