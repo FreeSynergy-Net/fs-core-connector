@@ -103,3 +103,20 @@ fn windows_is_away_not_built_and_never_the_linux_answer() {
     // the control twin: the linux node answers the same parts (so the rows above can fail)
     assert_eq!(code(LinuxNode.privilege().argv_for(&command())), "answered");
 }
+
+#[test]
+fn a_family_that_names_no_pid_is_away_so_a_door_seat_is_refused() {
+    let one = std::fs::File::open("/dev/null").expect("a file");
+    for node in [&WebNode as &dyn OsNode, &WindowsNode, &HarmonyNode] {
+        let answer = node.peer().peer_of(one.as_fd());
+        assert!(
+            matches!(answer, Err(crate::Refusal::Away(_))),
+            "{} gives no peer facts, so no pid",
+            node.name()
+        );
+    }
+    // the linux node reads the pid of a connected stream from the kernel
+    let (left, _right) = std::os::unix::net::UnixStream::pair().expect("a pair");
+    let facts = LinuxNode.peer().peer_of(left.as_fd()).expect("peer facts");
+    assert_eq!(facts.pid, std::process::id());
+}
