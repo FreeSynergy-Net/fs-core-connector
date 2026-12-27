@@ -6,10 +6,10 @@
 //! ([`fs_core_os::PlanId::of_plan`]). The caller signs EXACTLY [`PlanBytes::bytes`] and names [`PlanBytes::id`] to the prompt; the
 //! bytes are never edited, re-rendered or rewritten after the id is named.
 
-use fs_core_os::{PackageSystemName, PlanId};
+use fs_core_os::{PackageSystemName, PlanId, RepoId};
 use fs_core_value::{PackageName, Version};
 
-use crate::{InstallPlan, PlanRefusalReason, PlanRefused, RepoSource, StagedDigest, StagedName};
+use crate::{InstallPlan, PLAN_FORMAT, PlanRefusalReason, PlanRefused, StagedDigest, StagedName};
 
 /// The longest plan the door signs and the helper reads (the door's `MAX_PLAN`).
 pub const PLAN_MAX: usize = 64 * 1024;
@@ -20,7 +20,7 @@ pub struct PlanDraft {
     package: PackageName,
     version: Version,
     system: PackageSystemName,
-    source: RepoSource,
+    source: RepoId,
     digest: StagedDigest,
     staged: StagedName,
 }
@@ -53,7 +53,7 @@ impl PlanDraft {
         package: PackageName,
         version: Version,
         system: PackageSystemName,
-        source: RepoSource,
+        source: RepoId,
         digest: StagedDigest,
         staged: StagedName,
     ) -> Self {
@@ -75,7 +75,7 @@ impl PlanDraft {
     pub fn render(&self) -> Result<PlanBytes, PlanRefused> {
         use fs_core_value::CheckedName as _;
         let text = format!(
-            "format = \"fs-install-plan/1\"\npackage = \"{}\"\nversion = \"{}\"\nsystem = \"{}\"\nsource = \"{}\"\ndigest = \"{}\"\nstaged = \"{}\"\n",
+            "format = \"{PLAN_FORMAT}\"\npackage = \"{}\"\nversion = \"{}\"\nsystem = \"{}\"\nsource = \"{}\"\ndigest = \"{}\"\nstaged = \"{}\"\n",
             self.package.as_str(),
             self.version,
             self.system.as_str(),

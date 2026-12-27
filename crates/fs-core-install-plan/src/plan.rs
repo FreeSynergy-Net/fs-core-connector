@@ -4,11 +4,11 @@
 //! the bytes of a verified plan. No `flatten`, no untagged enum, no default: a key that is missing is a refusal.
 
 use fs_core_format_toml::parse_toml;
-use fs_core_os::{PackageSystemName, PlanId};
+use fs_core_os::{PackageSystemName, PlanId, RepoId};
 use fs_core_value::{CheckedName as _, PackageName, Version};
 use serde::Deserialize;
 
-use crate::{PLAN_FORMAT, PlanRefusalReason, PlanRefused, RepoSource, StagedDigest, StagedName};
+use crate::{PLAN_FORMAT, PLAN_MAX, PlanRefusalReason, PlanRefused, StagedDigest, StagedName};
 
 /// The keys of the file, as text (typed after the read).
 #[derive(Deserialize)]
@@ -36,7 +36,7 @@ pub struct InstallPlan {
     package: PackageName,
     version: Version,
     system: PackageSystemName,
-    source: RepoSource,
+    source: RepoId,
     digest: StagedDigest,
     staged: StagedName,
 }
@@ -49,6 +49,9 @@ impl InstallPlan {
     /// [`PlanRefused`] (one equal answer outward; the reason is for the audit): the bytes do not fit the closed format, their content address is
     /// not `id`, or a value is no value of its type.
     pub fn read(id: PlanId, bytes: &[u8]) -> Result<Self, PlanRefused> {
+        if bytes.len() > PLAN_MAX {
+            return Err(PlanRefused::because(PlanRefusalReason::NotThisFormat));
+        }
         let text = std::str::from_utf8(bytes)
             .map_err(|_| PlanRefused::because(PlanRefusalReason::NotThisFormat))?;
         Self::from_text(text, id)
@@ -71,7 +74,7 @@ impl InstallPlan {
             .ok()
             .filter(|system| system.as_str() == INSTALL_SYSTEM)
             .ok_or(PlanRefused::because(PlanRefusalReason::BadSystem))?;
-        let source = RepoSource::parse(&file.source)
+        let source = RepoId::parse(&file.source)
             .ok_or(PlanRefused::because(PlanRefusalReason::BadSource))?;
         let digest = StagedDigest::from_hex(&file.digest)
             .ok_or(PlanRefused::because(PlanRefusalReason::BadDigest))?;
@@ -114,7 +117,7 @@ impl InstallPlan {
 
     /// The repository the package comes from (the source the door verified at staging).
     #[must_use]
-    pub const fn source(&self) -> &RepoSource {
+    pub const fn source(&self) -> &RepoId {
         &self.source
     }
 

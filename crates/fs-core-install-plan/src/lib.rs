@@ -30,12 +30,15 @@ mod refusal;
 mod values;
 
 pub use draft::{PLAN_MAX, PlanBytes, PlanDraft};
+pub use fs_core_os::RepoId;
 pub use plan::InstallPlan;
 pub use refusal::{PlanRefusalReason, PlanRefused};
-pub use values::{RepoSource, StagedDigest, StagedName};
+pub use values::{StagedDigest, StagedName};
 
 /// The name of the format: the value of the first key of every plan file.
 pub const PLAN_FORMAT: &str = "fs-install-plan/1";
 
 #[cfg(test)]
 mod test_plan;
+#[cfg(test)]
+mod test_writer;

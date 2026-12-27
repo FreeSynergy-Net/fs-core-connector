@@ -84,22 +84,3 @@ impl StagedName {
         &self.0
     }
 }
-
-/// The repository a package comes from: a plain id of at most 128 characters of letters, digits and `._:-`, not starting with `-` (so it can
-/// never be read as an option). The same rule as the repository id of the package system (`fs_core_os::RepoId`).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RepoSource(fs_core_os::RepoId);
-
-impl RepoSource {
-    /// The source; `None` when it is no repository id.
-    #[must_use]
-    pub fn parse(text: &str) -> Option<Self> {
-        fs_core_os::RepoId::parse(text).map(Self)
-    }
-
-    /// The id.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        self.0.as_str()
-    }
-}
