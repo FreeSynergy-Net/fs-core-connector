@@ -23,6 +23,7 @@ mod distro;
 #[cfg(fs_core_os_fake)]
 pub mod fake;
 mod handle;
+mod harmony_node;
 #[cfg(unix)]
 mod key_sweep;
 #[cfg(fs_core_os_fake)]
@@ -66,6 +67,7 @@ mod windows_node;
 pub use away::{Answer, AwayReason, Refusal, RefusedReason, away};
 pub use boot::BootClock;
 pub use handle::{OsBorrowed, OsHandle};
+pub use harmony_node::HarmonyNode;
 pub use node::{OsNode, RootNode};
 #[cfg(unix)]
 pub use nodes::local_link;
