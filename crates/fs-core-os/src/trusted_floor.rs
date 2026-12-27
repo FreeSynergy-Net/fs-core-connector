@@ -35,6 +35,8 @@ pub(crate) enum Owners {
     /// Root only, in the place of root's own state ([`STATE_ANCHOR`]): the same strictness as the system, but never a place a tool is
     /// trusted from (it is no system floor).
     State,
+    /// Root only, for ONE data file of the system (`/usr/lib/os-release`): as strict as the system, never a place a tool is trusted from.
+    DataFile,
 }
 
 /// Why a floor cannot be made.
@@ -134,6 +136,16 @@ impl Floor {
             owners: Owners::State,
             anchors: Some(vec![anchor.to_path_buf()]),
         })
+    }
+
+    /// The floor of ONE root-owned data file of the system (the anchor is the file itself): every part of the way is owned by root,
+    /// nobody else can write any of them, no sticky exception, no link. It is no system floor: no tool is trusted from it.
+    #[must_use]
+    pub(crate) fn data_file(file: &Path) -> Self {
+        Self {
+            owners: Owners::DataFile,
+            anchors: Some(vec![file.to_path_buf()]),
+        }
     }
 
     /// Whether the sticky exception is closed (every floor but the person's): a folder others can write is refused, sticky or not.

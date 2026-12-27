@@ -10,8 +10,9 @@ use std::fs::File;
 use std::os::fd::AsFd as _;
 use std::path::{Path, PathBuf};
 
-use crate::away::{Answer, Refusal, RefusedReason};
+use crate::away::{Answer, AwayReason, Refusal, RefusedReason};
 use crate::boot::BootClock;
+use crate::distro::this_distro;
 use crate::handle::OsBorrowed;
 use crate::module_folder::{ModuleFolderRefusal, check_module_folder};
 use crate::parts::{
@@ -196,7 +197,7 @@ impl ModuleFolderPart for LinuxNode {
 }
 
 /// The closed list of this node: the system tools that may run as root (the package tools and the prompt tool). It is DATA of the
-/// family, compiled in: a caller passes no list, so no caller can widen it. The distro card narrows it per distro (`rpm` on fedora,
+/// family, compiled in: a caller passes no list, so no caller can widen it. The distro read (`distro.rs`) narrows it per distro (`rpm` on fedora,
 /// `dpkg` and `apt-get` on debian, `dnf5` on fedora, `pacman` on arch; `/usr/bin/dnf` is a link to `dnf5` and a link is never trusted, so the real file is listed) and answers it Away for an unknown distro.
 pub(crate) const SYSTEM_TOOLS: &[&str] = &[
     "/usr/bin/rpm",
@@ -208,6 +209,9 @@ pub(crate) const SYSTEM_TOOLS: &[&str] = &[
     "/usr/bin/pkaction",
 ];
 
+/// The tools of every Linux distro (the prompt tools).
+const COMMON_TOOLS: &[&str] = &["/usr/bin/pkexec", "/usr/bin/pkaction"];
+
 /// The install helper of this node: the ONLY program the prompt runs with administrator rights (see `linux_privilege`). Unit tests use
 /// the harmless `/usr/bin/true` in its place.
 #[cfg(not(test))]
@@ -218,14 +222,21 @@ pub(crate) const INSTALL_HELPER: &str = "/usr/bin/true";
 /// The folders the compiled system floor of this node anchors to (each below the compiled system set of the floor). `/usr/sbin` is not one: on a merged-usr system it is a link, and an anchor that is a link is refused.
 const SYSTEM_ANCHORS: &[&str] = &["/usr/bin"];
 
-fn system_tools() -> Vec<PathBuf> {
-    #[allow(unused_mut)]
-    let mut tools: Vec<PathBuf> = SYSTEM_TOOLS.iter().map(PathBuf::from).collect();
+/// The list of THIS system: the tools every Linux has (the prompt tools) and the package tools of the distro read from
+/// `/usr/lib/os-release`. An unknown, unreadable or hostile distro has no list: `Away(UnknownDistro)`, so nothing is trusted and
+/// nothing is installed. The distro only narrows the compiled list, it never adds a path to it.
+fn system_tools() -> Answer<Vec<PathBuf>> {
+    let distro = this_distro().ok_or(Refusal::Away(AwayReason::UnknownDistro))?;
+    let mut tools: Vec<PathBuf> = SYSTEM_TOOLS
+        .iter()
+        .filter(|tool| COMMON_TOOLS.contains(tool) || distro.package_tools().contains(tool))
+        .map(PathBuf::from)
+        .collect();
     // the install helper is on the list; the unit tests need a real, harmless tool of the host in its place and one that is not the helper
     tools.push(PathBuf::from(INSTALL_HELPER));
     #[cfg(test)]
     tools.push(PathBuf::from("/usr/bin/id"));
-    tools
+    Ok(tools)
 }
 
 fn system_floor() -> Answer<Floor> {
@@ -237,7 +248,7 @@ fn system_floor() -> Answer<Floor> {
 impl TrustedProgramPart for LinuxNode {
     fn trust_tool(&self, path: &Path) -> Answer<TrustedTool> {
         let floor = system_floor()?;
-        let program = trust_system_tool(path, &floor, &system_tools()).map_err(|refusal| {
+        let program = trust_system_tool(path, &floor, &system_tools()?).map_err(|refusal| {
             refused(match refusal {
                 ProgramRefusal::Path(inner) => reason_of_path(inner),
                 ProgramRefusal::Changed => RefusedReason::Gone,
@@ -251,7 +262,7 @@ impl TrustedProgramPart for LinuxNode {
         let floor = system_floor()?;
         let identity = tool.identity();
         // the path must still be on the compiled list, then judged again from the root
-        if !system_tools()
+        if !system_tools()?
             .iter()
             .any(|listed| listed == identity.path())
         {
