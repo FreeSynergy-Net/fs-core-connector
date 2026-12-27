@@ -210,7 +210,7 @@ fn judge_handle(
     let stat = rustix::fs::fstat(handle).map_err(|_| TrustedPathRefusal::Unreadable)?;
     #[allow(clippy::unnecessary_cast)] // the width of the mode differs by system
     let mode = stat.st_mode as u32;
-    judge(stat.st_uid, mode, owners, me, is_end, floor.is_system())?;
+    judge(stat.st_uid, mode, owners, me, is_end, floor.no_sticky())?;
     if is_end && target == Some(Target::RegularFile) {
         let kind = FileType::from_raw_mode(stat.st_mode);
         if kind != FileType::RegularFile {

@@ -58,6 +58,9 @@ fn floor_of(floor: &PathFloor) -> Answer<Floor> {
         PathFloor::System { anchors } => {
             Floor::system(anchors).map_err(|_: FloorRefusal| refused(RefusedReason::NotTrusted))
         }
+        PathFloor::RootState => {
+            Floor::root_state().map_err(|_: FloorRefusal| refused(RefusedReason::NotTrusted))
+        }
     }
 }
 

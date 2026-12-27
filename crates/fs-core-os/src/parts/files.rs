@@ -60,6 +60,9 @@ pub enum PathFloor {
         /// The folders the path must lie below.
         anchors: Vec<PathBuf>,
     },
+    /// Root only, below the one place of root's own state (`/var/lib/freesynergy`): stage folders and the like. It is no place a tool is
+    /// trusted from: `trust_tool` never uses it.
+    RootState,
 }
 
 /// What a trusted path must be.

@@ -133,7 +133,10 @@ pub trait TrustedProgramPart: Sealed {
     }
 }
 
-/// The id of one install plan: the SHA-256 of the signed plan file (with the domain word of the plan format, made by the door), written as
+/// The domain word of a plan id: the plan format and a zero byte, so a digest of a plan is never the digest of anything else.
+pub const PLAN_ID_DOMAIN: &[u8] = b"fs-install-plan/1\0";
+
+/// The id of one install plan: the SHA-256 of the signed plan file (with the domain word of the plan format, [`PlanId::of_plan`]), written as
 /// 64 lowercase hex digits. The ONLY argument an elevated command carries, so no free text, option or path can reach the program that runs
 /// with administrator rights, and the person approves exactly the bytes that were signed: a plan changed after the prompt has another id.
 /// Equality is constant-time (it is a digest).
@@ -153,6 +156,18 @@ impl PlanId {
     #[must_use]
     pub const fn from_digest(digest: fs_core_value::Digest) -> Self {
         Self(digest)
+    }
+
+    /// The id of the plan file `plan`: the SHA-256 of the domain word [`PLAN_ID_DOMAIN`] and the EXACT bytes. This is the ONE definition: the
+    /// plan writer names the id with it, the door checks it over the bytes it verified, and the install helper recomputes it, so the person who
+    /// sees the id in the prompt approves exactly the bytes that were signed.
+    #[must_use]
+    pub fn of_plan(plan: &[u8]) -> Self {
+        use sha2::{Digest as _, Sha256};
+        let mut hasher = Sha256::new();
+        hasher.update(PLAN_ID_DOMAIN);
+        hasher.update(plan);
+        Self(fs_core_value::Digest::from_bytes(hasher.finalize().into()))
     }
 
     /// The digest this id is.

@@ -79,9 +79,9 @@ pub use package_system::{
 pub use parts::{
     BootClockPart, Duplex, ElevatedCommand, FileHandlePart, ImageIdentity, Install, Judged,
     KeyFilePart, Link, LinkKind, LinkPart, ModuleFolder, ModuleFolderPart, PACKAGED_MODULES,
-    PackageSystemPart, PathFloor, PathTarget, PeerPart, PlacesPart, PlanId, PrivateFolder,
-    PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, SYSTEM_DATA, ToolIdentity,
-    TrustedPathPart, TrustedProgramPart, TrustedTool,
+    PLAN_ID_DOMAIN, PackageSystemPart, PathFloor, PathTarget, PeerPart, PlacesPart, PlanId,
+    PrivateFolder, PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, SYSTEM_DATA,
+    ToolIdentity, TrustedPathPart, TrustedProgramPart, TrustedTool,
 };
 pub use platform::{PlatformWords, TripleRow, WordsError};
 pub use random::random;
@@ -102,6 +102,8 @@ mod test_linux_node;
 mod test_module_folder;
 #[cfg(test)]
 mod test_platform;
+#[cfg(all(test, any(target_os = "linux", target_os = "android")))]
+mod test_root_state;
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]
 mod test_trusted_path;
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]

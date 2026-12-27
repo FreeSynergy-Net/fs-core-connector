@@ -19,5 +19,6 @@ pub use files::{
 pub use identity::{BootClockPart, Duplex, ImageIdentity, Link, PeerPart, ProcessImagePart};
 pub use open::{LinkKind, LinkPart, PackageSystemPart, PlacesPart, ProcessesPart};
 pub use programs::{
-    ElevatedCommand, PlanId, PrivilegePart, ToolIdentity, TrustedProgramPart, TrustedTool,
+    ElevatedCommand, PLAN_ID_DOMAIN, PlanId, PrivilegePart, ToolIdentity, TrustedProgramPart,
+    TrustedTool,
 };

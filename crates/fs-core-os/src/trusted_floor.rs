@@ -21,6 +21,10 @@ pub(crate) const NEVER: &[&str] = &[
 /// package-owned data ([`SYSTEM_DATA`]). Which program may run is decided by the closed list of the node, never by this set.
 pub(crate) const SYSTEM_SET: &[&str] = &["/usr/bin", "/usr/sbin", "/usr/libexec", SYSTEM_DATA];
 
+/// The one place of root's own state (stage folders and the like): below it every part is owned by root and closed to others. It is NOT in the
+/// compiled set of system folders ([`SYSTEM_SET`]): a program is never trusted from here, only files and folders are judged.
+pub(crate) const STATE_ANCHOR: &str = "/var/lib/freesynergy";
+
 /// Who may own a part of the way.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Owners {
@@ -28,6 +32,9 @@ pub(crate) enum Owners {
     RootOnly,
     /// Root or this user (the key folder of the person, an unpackaged module folder).
     RootOrThisUser,
+    /// Root only, in the place of root's own state ([`STATE_ANCHOR`]): the same strictness as the system, but never a place a tool is
+    /// trusted from (it is no system floor).
+    State,
 }
 
 /// Why a floor cannot be made.
@@ -102,6 +109,37 @@ impl Floor {
             owners: Owners::RootOnly,
             anchors: Some(anchors.to_vec()),
         })
+    }
+
+    /// The floor of root's own state: every part of the way is owned by root, nobody else can write any of them, there is no sticky
+    /// exception, no link, and the path lies below [`STATE_ANCHOR`]. It is no system floor: `is_system` is false, so no tool is trusted
+    /// from it.
+    ///
+    /// # Errors
+    /// [`FloorRefusal::AnchorNotTrusted`]: the anchor is not there or is not a root-owned folder nobody else can write.
+    pub fn root_state() -> Result<Self, FloorRefusal> {
+        Self::root_state_at(Path::new(STATE_ANCHOR))
+    }
+
+    pub(crate) fn root_state_at(anchor: &Path) -> Result<Self, FloorRefusal> {
+        let raw = Self {
+            owners: Owners::State,
+            anchors: None,
+        };
+        check_trusted_path(anchor, &raw, Target::Folder).map_err(|refusal| match refusal {
+            TrustedPathRefusal::NeverTrusted => FloorRefusal::NeverTrusted,
+            _ => FloorRefusal::AnchorNotTrusted,
+        })?;
+        Ok(Self {
+            owners: Owners::State,
+            anchors: Some(vec![anchor.to_path_buf()]),
+        })
+    }
+
+    /// Whether the sticky exception is closed (every floor but the person's): a folder others can write is refused, sticky or not.
+    #[must_use]
+    pub(crate) fn no_sticky(&self) -> bool {
+        self.owners != Owners::RootOrThisUser
     }
 
     /// Whether this floor leads to programs that run as root (owner root only).

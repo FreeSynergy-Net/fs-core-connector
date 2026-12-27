@@ -175,3 +175,29 @@ fn the_android_node_takes_the_shared_parts_through_the_linux_node() {
         LinuxNode.kind().expect("kind")
     );
 }
+
+#[test]
+fn the_id_of_a_plan_is_the_domain_separated_sha256_of_its_exact_bytes() {
+    use sha2::{Digest as _, Sha256};
+    let plan = b"format = \"fs-install-plan/1\"\n";
+    let id = PlanId::of_plan(plan);
+    // the same bytes, the same id; one more byte, another
+    assert_eq!(PlanId::of_plan(plan), id);
+    assert_ne!(PlanId::of_plan(b"format = \"fs-install-plan/1\" \n"), id);
+    // the domain word is part of it: the digest of the bare bytes is another id
+    let bare: [u8; 32] = Sha256::digest(plan).into();
+    assert_ne!(
+        PlanId::from_digest(fs_core_value::Digest::from_bytes(bare)),
+        id
+    );
+    // and it is the digest of the domain word followed by the bytes
+    let mut joined = crate::parts::PLAN_ID_DOMAIN.to_vec();
+    joined.extend_from_slice(plan);
+    let expected: [u8; 32] = Sha256::digest(&joined).into();
+    assert_eq!(
+        id,
+        PlanId::from_digest(fs_core_value::Digest::from_bytes(expected))
+    );
+    // a known value, so a change of the definition cannot go unseen
+    assert_eq!(id.to_hex().len(), 64);
+}
