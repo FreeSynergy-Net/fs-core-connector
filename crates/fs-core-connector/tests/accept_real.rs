@@ -4,8 +4,10 @@
 
 #![cfg(unix)]
 
+#[cfg(any(target_os = "linux", target_os = "android", fs_core_os_fake))]
 use std::os::unix::net::UnixStream;
 
+#[cfg(any(target_os = "linux", target_os = "android"))]
 use fs_core_connector::accept;
 
 #[cfg(any(target_os = "linux", target_os = "android"))]
