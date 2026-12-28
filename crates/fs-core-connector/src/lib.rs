@@ -4,7 +4,7 @@
 //!   refused, never read leniently.
 //! * [`Hello`]: the first frame of every accepted connection, from the host to the client: the random 128-bit id of THIS connection,
 //!   made by the host. The client takes it to the door to get a stamp bound to it.
-//! * [`accept`]: measures the peer ONCE (`fs-core-os`), refuses another user, and makes the connection id.
+//! * [`accept`]: measures the peer ONCE (`fs-os-unix-peer`), refuses another user, and makes the connection id.
 //! * [`serve`]: reads messages, asks the [`Checker`] (the door client) to check the stamp of EACH one, and calls the [`Handler`] only
 //!   with the checker's own `Verified`, never with a bare stamp. Every refusal is the same bytes on the wire; the reason goes only to
 //!   the [`Audit`] of the host.

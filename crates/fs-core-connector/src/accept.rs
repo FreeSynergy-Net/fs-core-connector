@@ -1,6 +1,6 @@
 //! Accepting a connection: measure the peer ONCE, refuse another user, make the id of the connection.
 //!
-//! Pattern: Strategy over the node of this build (the peer part of `fs-core-os`; a test run with the fake cfg can script it). Deviation: none.
+//! Pattern: Strategy over the node of this build (the peer part of `fs-os-contract`, the node of `fs-os-unix-peer`; a test run with the fake cfg can script it). Deviation: none.
 
 use fs_core_contract::ConnectionId;
 use fs_os_contract::{Link, OsNode};
@@ -21,7 +21,7 @@ pub enum AcceptRefused {
 
 /// Accepts a connection: measures the peer through the PEER PART of the node of this build (read once, from the stream's OWN end,
 /// never from what a link reports), refuses a peer of another user, makes the 128-bit id from the system's secure source
-/// (`fs_os_unix_peer::random`, never a parameter). No sealed part is a parameter of this function: the node is the one `fs-core-os` picks
+/// (`fs_os_unix_peer::random`, never a parameter). No sealed part is a parameter of this function: the node is the one `fs-os-unix-peer` picks
 /// by the target, so no caller can hand in invented peer facts. A family without a peer part (or without a process id) refuses every
 /// connection: fail closed.
 ///

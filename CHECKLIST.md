@@ -2,6 +2,7 @@
 
 Each crate keeps its own CHECKLIST.md; this file holds the cards that belong to the repo as a whole.
 
+- [ ] Card (28.12.2026): the committed `Cargo.lock` still names `fs-core-os` and has no `fs-os-contract` or `fs-os-unix-peer`: it cannot be regenerated before the index holds the registry crates at 0.4.0 and the two new crates (without the local patch aid); regenerate it in the lock-only commit before the landing (`/srv/FreeSynergy/.scratch/c8/land-prep-connector.sh`).
 - [ ] Card (28.12.2026): the next step of the rename wave (A1 ruling): the crates of this repo move to their new repos (`fs-core-connector` and `fs-core-contract` to `fs-connection-local`, `fs-core-install-plan` to `fs-module-packages` as `fs-packages-install-plan`); until the index holds `fs-os-contract` and `fs-os-unix-peer`, the build uses a local path patch (the neighbours are not pushed yet), and `.fs/ci-patch.toml` gets their pushed shas.
 
 
