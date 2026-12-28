@@ -11,13 +11,34 @@ use crate::{
     trust_system_tool,
 };
 
+/// A root-owned folder of the host that stands in for the anchor: the first of a few well-known system folders that the strict floor of state accepts
+/// (a build machine differs in who owns or can write one of them). If none is accepted the row fails and says what each one was refused with.
+fn anchor() -> PathBuf {
+    let candidates = ["/usr/share", "/usr/lib", "/usr/include", "/usr/src"];
+    let mut refused = Vec::new();
+    for candidate in candidates {
+        match Floor::root_state_at(Path::new(candidate)) {
+            Ok(_) => return PathBuf::from(candidate),
+            Err(why) => refused.push(format!("{candidate}: {why:?}")),
+        }
+    }
+    panic!("a root-owned anchor: none of the system folders is accepted ({refused:?})");
+}
+
 fn floor() -> Floor {
-    Floor::root_state_at(Path::new("/usr/share")).expect("a root-owned anchor")
+    Floor::root_state_at(&anchor()).expect("a root-owned anchor")
 }
 
 #[test]
 fn a_root_owned_folder_below_the_anchor_is_trusted() {
-    assert!(check_trusted_path(Path::new("/usr/share/man"), &floor(), Target::Folder).is_ok());
+    let below = anchor();
+    let below = std::fs::read_dir(&below)
+        .expect("the anchor can be listed")
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .find(|path| path.is_dir() && !path.is_symlink())
+        .expect("a folder below the anchor");
+    assert!(check_trusted_path(&below, &floor(), Target::Folder).is_ok());
 }
 
 #[test]
