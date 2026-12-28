@@ -38,8 +38,12 @@ mod linux_privilege;
 mod module_folder;
 mod node;
 mod nodes;
+#[cfg(unix)]
+mod output_folder;
 mod package_system;
 mod parts;
+#[cfg(unix)]
+mod passed_file;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 mod peer;
 #[cfg(any(target_os = "linux", target_os = "android"))]
@@ -72,6 +76,8 @@ pub use node::{OsNode, RootNode};
 #[cfg(unix)]
 pub use nodes::local_link;
 pub use nodes::this_node;
+#[cfg(unix)]
+pub use output_folder::{MAX_DEPTH, MAX_NAME, OutputFolder, OutputRefusal};
 pub use package_system::{
     ALLOWED_FLAGS, Anchor, Argument, BUFFER_BYTES, ElevatedRun, ElevationEnd, ElevationStage,
     Ended, Fact, Fingerprint, Finished, InstallScope, KeyId, Launch, MAX_BYTES, MAX_FILES,
@@ -87,6 +93,8 @@ pub use parts::{
     PrivateFolder, PrivateFolderPart, PrivilegePart, ProcessImagePart, ProcessesPart, SYSTEM_DATA,
     ToolIdentity, TrustedPathPart, TrustedProgramPart, TrustedTool,
 };
+#[cfg(unix)]
+pub use passed_file::PassedFile;
 pub use platform::{PlatformWords, TripleRow, WordsError};
 pub use random::random;
 pub use web_node::WebNode;
