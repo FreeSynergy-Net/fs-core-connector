@@ -71,10 +71,7 @@ struct Wire {
     served: Served,
 }
 
-fn serve_on(
-    mut link: Link,
-    accepted: Accepted,
-) -> (u32, JoinHandle<(u32, Result<(), FrameError>)>) {
+fn serve_on(mut link: Link, accepted: Accepted) -> (u32, Served) {
     let pid = accepted.facts().peer.pid;
     let thread = std::thread::spawn(move || {
         let echo = Echo::default();
