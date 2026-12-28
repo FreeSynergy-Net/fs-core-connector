@@ -33,10 +33,7 @@ fn a_bad_provider_name_and_a_trailing_byte_are_refused() {
     );
     let mut body = hello_answer(LEVEL, "tables");
     body.push(0);
-    assert_eq!(
-        read_hello_answer(&body),
-        Err(HelloAnswerError::Trailing)
-    );
+    assert_eq!(read_hello_answer(&body), Err(HelloAnswerError::Trailing));
 }
 
 #[test]
