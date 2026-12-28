@@ -60,6 +60,10 @@ mod trusted_path;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 mod trusted_program;
 #[cfg(unix)]
+mod output_folder;
+#[cfg(unix)]
+mod passed_file;
+#[cfg(unix)]
 mod unix_node;
 mod web_node;
 mod windows_node;
@@ -88,6 +92,10 @@ pub use parts::{
     ToolIdentity, TrustedPathPart, TrustedProgramPart, TrustedTool,
 };
 pub use platform::{PlatformWords, TripleRow, WordsError};
+#[cfg(unix)]
+pub use output_folder::{MAX_DEPTH, MAX_NAME, OutputFolder, OutputRefusal};
+#[cfg(unix)]
+pub use passed_file::PassedFile;
 pub use random::random;
 pub use web_node::WebNode;
 pub use windows_node::WindowsNode;
