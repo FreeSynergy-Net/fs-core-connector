@@ -6,8 +6,8 @@
 //! ([`fs_os_contract::PlanId::of_plan`]). The caller signs EXACTLY [`PlanBytes::bytes`] and names [`PlanBytes::id`] to the prompt; the
 //! bytes are never edited, re-rendered or rewritten after the id is named.
 
-use fs_os_contract::{PackageSystemName, PlanId, RepoId};
 use fs_core_value::{PackageName, Version};
+use fs_os_contract::{PackageSystemName, PlanId, RepoId};
 
 use crate::{InstallPlan, PLAN_FORMAT, PlanRefusalReason, PlanRefused, StagedDigest, StagedName};
 

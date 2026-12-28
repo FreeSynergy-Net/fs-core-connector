@@ -63,5 +63,8 @@ pub fn in_process() -> Result<(HostEnd, Link), InProcessRefused> {
     let (host, client) = UnixStream::pair().map_err(InProcessRefused::Socket)?;
     let link = fs_os_unix_peer::local_link(host);
     let accepted = accept(&link).map_err(InProcessRefused::Accept)?;
-    Ok((HostEnd { link, accepted }, fs_os_unix_peer::local_link(client)))
+    Ok((
+        HostEnd { link, accepted },
+        fs_os_unix_peer::local_link(client),
+    ))
 }

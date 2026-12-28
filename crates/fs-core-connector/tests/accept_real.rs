@@ -36,6 +36,7 @@ fn every_accepted_connection_gets_a_fresh_non_zero_id() {
 fn a_node_without_a_peer_part_refuses_the_connection() {
     let (stream, _other) = UnixStream::pair().unwrap();
     let socket = fs_os_unix_peer::local_link(stream);
-    let refused = fs_core_connector::accept_with_node(&fs_os_contract::RootNode, &socket).unwrap_err();
+    let refused =
+        fs_core_connector::accept_with_node(&fs_os_contract::RootNode, &socket).unwrap_err();
     assert_eq!(refused, fs_core_connector::AcceptRefused::Unmeasurable);
 }

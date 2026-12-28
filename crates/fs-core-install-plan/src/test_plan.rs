@@ -2,8 +2,8 @@
 //!
 //! Pattern: Table of cases - each row changes ONE thing of the good text and names the reason the audit would read.
 
-use fs_os_contract::PlanId;
 use fs_core_value::CheckedName as _;
+use fs_os_contract::PlanId;
 use sha2::{Digest as _, Sha256};
 
 use crate::{InstallPlan, PlanRefusalReason, PlanRefused, StagedDigest, StagedName};

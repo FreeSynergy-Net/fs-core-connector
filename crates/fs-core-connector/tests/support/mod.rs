@@ -11,11 +11,11 @@ use fs_core_connector::frame::FrameError;
 use fs_core_connector::{
     Accepted, Answer, Audit, Checker, ConnectionFacts, Handler, Signed, serve,
 };
+use fs_core_contract::ConnectionId;
+use fs_core_time::Ticks;
 use fs_os_contract::PeerFacts;
-use fs_core_contract::{ConnectionId};
 use fs_os_contract::fake::FakeNode;
 use fs_os_contract::{AwayReason, Refusal};
-use fs_core_time::Ticks;
 
 pub fn ms(millis: u64) -> Ticks {
     Ticks::since_boot(Duration::from_millis(millis))

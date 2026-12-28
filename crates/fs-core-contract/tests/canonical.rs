@@ -4,10 +4,10 @@ use std::time::Duration;
 
 use fs_core_contract::canonical::{DOMAIN_TAG, StampError, VERSION, decode, encode};
 use fs_core_contract::names::{HostName, ParticipantName};
-use fs_os_contract::PeerFacts;
 use fs_core_contract::{Acting, ConnectionId, Stamp, StampParts};
 use fs_core_time::{BootId, Ticks};
 use fs_core_value::{CheckedName, Reference};
+use fs_os_contract::PeerFacts;
 
 fn ticks(millis: u64) -> Ticks {
     Ticks::since_boot(Duration::from_millis(millis))

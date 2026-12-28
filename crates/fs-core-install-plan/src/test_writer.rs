@@ -10,8 +10,8 @@ use crate::{InstallPlan, StagedDigest, StagedName};
 use fs_os_contract::RepoId;
 
 fn draft() -> crate::PlanDraft {
-    use fs_os_contract::PackageSystemName;
     use fs_core_value::{PackageName, Version};
+    use fs_os_contract::PackageSystemName;
     crate::PlanDraft::new(
         PackageName::parse("tasks").expect("a name"),
         Version::parse("1.2.3").expect("a version"),
