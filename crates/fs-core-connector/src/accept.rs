@@ -3,7 +3,7 @@
 //! Pattern: Strategy over the node of this build (the peer part of `fs-core-os`; a test run with the fake cfg can script it). Deviation: none.
 
 use fs_core_contract::ConnectionId;
-use fs_core_os::{Link, OsNode};
+use fs_os_contract::{Link, OsNode};
 
 use crate::{Accepted, ConnectionFacts};
 
@@ -21,22 +21,22 @@ pub enum AcceptRefused {
 
 /// Accepts a connection: measures the peer through the PEER PART of the node of this build (read once, from the stream's OWN end,
 /// never from what a link reports), refuses a peer of another user, makes the 128-bit id from the system's secure source
-/// (`fs_core_os::random`, never a parameter). No sealed part is a parameter of this function: the node is the one `fs-core-os` picks
+/// (`fs_os_unix_peer::random`, never a parameter). No sealed part is a parameter of this function: the node is the one `fs-core-os` picks
 /// by the target, so no caller can hand in invented peer facts. A family without a peer part (or without a process id) refuses every
 /// connection: fail closed.
 ///
 /// # Errors
 /// [`AcceptRefused`].
 pub fn accept(link: &Link) -> Result<Accepted, AcceptRefused> {
-    accept_on(fs_core_os::this_node(), link)
+    accept_on(fs_os_unix_peer::this_node(), link)
 }
 
-/// The same on a scripted node, for the rows of a test run with the fake cfg (`RUSTFLAGS="--cfg fs_core_os_fake"`); it does not exist in
+/// The same on a scripted node, for the rows of a test run with the fake cfg (`RUSTFLAGS="--cfg fs_os_fake"`); it does not exist in
 /// any other build.
 ///
 /// # Errors
 /// [`AcceptRefused`].
-#[cfg(fs_core_os_fake)]
+#[cfg(fs_os_fake)]
 pub fn accept_with_node(node: &dyn OsNode, link: &Link) -> Result<Accepted, AcceptRefused> {
     accept_on(node, link)
 }
@@ -50,7 +50,7 @@ fn accept_on(node: &dyn OsNode, link: &Link) -> Result<Accepted, AcceptRefused> 
         return Err(AcceptRefused::OtherUser);
     }
     let mut id = [0_u8; 16];
-    fs_core_os::random(&mut id).map_err(|_| AcceptRefused::NoRandom)?;
+    fs_os_unix_peer::random(&mut id).map_err(|_| AcceptRefused::NoRandom)?;
     Ok(Accepted::new(ConnectionFacts {
         connection: ConnectionId::from_bytes(id),
         peer,

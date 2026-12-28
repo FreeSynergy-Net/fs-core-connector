@@ -18,6 +18,8 @@ capnp = "0.27"
 fs-core-command = { version = "0.4.0", registry = "freesynergy" }
 fs-core-time = { version = "0.4.0", registry = "freesynergy" }
 fs-core-value = { version = "0.4.0", registry = "freesynergy" }
+# The peer facts a stamp is bound to are a value of the OS contract (platform-free), not of this crate.
+fs-os-contract = { version = "0.1.0", registry = "freesynergy" }
 
 [lints.rust]
 unsafe_code = "forbid"

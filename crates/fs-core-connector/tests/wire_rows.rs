@@ -1,6 +1,6 @@
 //! Rows of the wire: frames, the hello, the call layout and the accept rules (the same-user refusals).
 
-#![cfg(all(unix, fs_core_os_fake))]
+#![cfg(all(unix, fs_os_fake))]
 
 mod support;
 
@@ -10,8 +10,8 @@ use std::os::unix::net::UnixStream;
 use fs_core_connector::frame::{FrameError, MAX_FRAME, read_frame, write_frame};
 use fs_core_connector::{AcceptRefused, Hello, Message, accept_with_node};
 use fs_core_contract::ConnectionId;
-use fs_core_os::fake::link_pair;
-use fs_core_os::{Refusal, RefusedReason};
+use fs_os_contract::fake::link_pair;
+use fs_os_contract::{Refusal, RefusedReason};
 use support::{fake, peer};
 
 #[test]

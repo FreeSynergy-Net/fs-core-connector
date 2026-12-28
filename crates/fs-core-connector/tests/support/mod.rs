@@ -11,9 +11,10 @@ use fs_core_connector::frame::FrameError;
 use fs_core_connector::{
     Accepted, Answer, Audit, Checker, ConnectionFacts, Handler, Signed, serve,
 };
-use fs_core_contract::{ConnectionId, PeerFacts};
-use fs_core_os::fake::FakeNode;
-use fs_core_os::{AwayReason, Refusal};
+use fs_os_contract::PeerFacts;
+use fs_core_contract::{ConnectionId};
+use fs_os_contract::fake::FakeNode;
+use fs_os_contract::{AwayReason, Refusal};
 use fs_core_time::Ticks;
 
 pub fn ms(millis: u64) -> Ticks {
@@ -115,8 +116,8 @@ pub struct Host {
 }
 
 /// Starts a host on one end of a socket pair; the other end is the client's.
-pub fn host() -> (fs_core_os::Link, Host) {
-    let (mine, theirs) = fs_core_os::fake::link_pair().unwrap();
+pub fn host() -> (fs_os_contract::Link, Host) {
+    let (mine, theirs) = fs_os_contract::fake::link_pair().unwrap();
     let accepted: Accepted =
         fs_core_connector::accept_with_node(&fake(Ok(peer()), true), &mine).unwrap();
     let (echo, audit) = (Arc::new(Echo::default()), Arc::new(Record::default()));

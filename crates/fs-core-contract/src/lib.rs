@@ -36,7 +36,7 @@ mod window_state;
 mod wire;
 mod words;
 
-pub use door::{ACTING_WORDS, Acting, ActorId, ConnectionId, PeerFacts, Stamp, StampParts};
+pub use door::{ACTING_WORDS, Acting, ActorId, ConnectionId, Stamp, StampParts};
 pub use hello::{HelloAnswerError, hello_answer, read_hello_answer};
 pub use level::LEVEL;
 pub use refused::{REFUSED_OLD_OPTIONS, RefusedOption};

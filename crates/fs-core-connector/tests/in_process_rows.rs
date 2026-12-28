@@ -15,7 +15,7 @@ use fs_core_connector::{
     in_process, serve,
 };
 use fs_core_contract::ConnectionId;
-use fs_core_os::Link;
+use fs_os_contract::Link;
 
 /// What the checker lets through; only the checker can make one.
 struct Seen;
@@ -114,12 +114,12 @@ fn socket() -> Wire {
     let listener = UnixListener::bind(&path).unwrap();
     let client = UnixStream::connect(&path).unwrap();
     let (host, _) = listener.accept().unwrap();
-    let link = fs_core_os::local_link(host);
+    let link = fs_os_unix_peer::local_link(host);
     let accepted = accept(&link).unwrap();
     let (pid, served) = serve_on(link, accepted);
     std::fs::remove_file(&path).unwrap();
     Wire {
-        client: Client::connect(fs_core_os::local_link(client)).unwrap(),
+        client: Client::connect(fs_os_unix_peer::local_link(client)).unwrap(),
         peer_pid: pid,
         served,
     }

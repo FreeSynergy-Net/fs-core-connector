@@ -5,7 +5,8 @@
 
 use std::fmt::Debug;
 
-use fs_core_contract::{ConnectionId, PeerFacts};
+use fs_os_contract::PeerFacts;
+use fs_core_contract::{ConnectionId};
 
 /// A stamp as it came on the wire: the canonical bytes and the 64 signature bytes over them. The connector does not read it.
 #[derive(Clone, Debug)]

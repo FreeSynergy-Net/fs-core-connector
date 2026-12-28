@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-core-contract", "crates/regenerate", "crates/fs-core-os", "crates/fs-core-connector", "crates/fs-core-install-plan"]
+members = ["crates/fs-core-contract", "crates/regenerate", "crates/fs-core-connector", "crates/fs-core-install-plan"]
 
 [workspace.package]
 version = "0.1.0"

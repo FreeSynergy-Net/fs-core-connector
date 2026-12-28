@@ -4,7 +4,7 @@
 //! the bytes of a verified plan. No `flatten`, no untagged enum, no default: a key that is missing is a refusal.
 
 use fs_core_format_toml::parse_toml;
-use fs_core_os::{PackageSystemName, PlanId, RepoId};
+use fs_os_contract::{PackageSystemName, PlanId, RepoId};
 use fs_core_value::{CheckedName as _, PackageName, Version};
 use serde::Deserialize;
 

@@ -2,12 +2,12 @@
 //!
 //! Pattern: Table of cases - each row changes ONE thing of the good text and names the reason the audit would read.
 
-use fs_core_os::PlanId;
+use fs_os_contract::PlanId;
 use fs_core_value::CheckedName as _;
 use sha2::{Digest as _, Sha256};
 
 use crate::{InstallPlan, PlanRefusalReason, PlanRefused, StagedDigest, StagedName};
-use fs_core_os::RepoId;
+use fs_os_contract::RepoId;
 
 pub(crate) const DIGEST: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 

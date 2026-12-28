@@ -4,7 +4,9 @@
 //! canonical encoding belongs to the contract crate. `protected` holds the signature bytes and is opaque here.
 
 use crate::names::{HostName, ParticipantName};
-use crate::{Acting, ConnectionId, PeerFacts};
+use fs_os_contract::PeerFacts;
+
+use crate::{Acting, ConnectionId};
 use fs_core_time::{BootId, Ticks};
 use fs_core_value::Reference;
 

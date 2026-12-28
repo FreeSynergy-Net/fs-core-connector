@@ -10,5 +10,5 @@ mod stamp;
 
 pub use acting::{ACTING_WORDS, Acting};
 pub use actor::ActorId;
-pub use peer::{ConnectionId, PeerFacts};
+pub use peer::ConnectionId;
 pub use stamp::{Stamp, StampParts};

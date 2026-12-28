@@ -9,7 +9,7 @@
 use std::io;
 use std::os::unix::net::UnixStream;
 
-use fs_core_os::Link;
+use fs_os_contract::Link;
 
 use crate::frame::FrameError;
 use crate::{AcceptRefused, Accepted, Audit, Checker, Handler, accept, serve};
@@ -61,7 +61,7 @@ impl HostEnd {
 /// [`InProcessRefused`].
 pub fn in_process() -> Result<(HostEnd, Link), InProcessRefused> {
     let (host, client) = UnixStream::pair().map_err(InProcessRefused::Socket)?;
-    let link = fs_core_os::local_link(host);
+    let link = fs_os_unix_peer::local_link(host);
     let accepted = accept(&link).map_err(InProcessRefused::Accept)?;
-    Ok((HostEnd { link, accepted }, fs_core_os::local_link(client)))
+    Ok((HostEnd { link, accepted }, fs_os_unix_peer::local_link(client)))
 }

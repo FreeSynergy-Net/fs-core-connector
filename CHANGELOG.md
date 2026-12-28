@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (OS split)
+
+- Removed (BREAKING, AI-written, Claude Sonnet 5.5): the crate `fs-core-os` leaves this repo. Its platform-free part is `fs-os-contract` 0.1.0 (repo `fs-os`), its Unix and Linux part is `fs-os-unix-peer` 0.1.0 (repo `fs-os-unix`). `PeerFacts` moved from `fs-core-contract` to `fs-os-contract`; `fs-core-contract` has no `PeerFacts` any more and `Stamp` carries the one of `fs-os-contract`. `fs-core-connector` and `fs-core-install-plan` depend on the new crates by their new names; the fake cfg is `fs_os_fake` (was `fs_core_os_fake`). No re-export of the old names.
+
 ## 0.1.0
 
 - `fs-core-contract` (AI-written, Claude Sonnet 5.5): `hello_answer(level, provider)` is the encoded Ok answer of the word `hello` as a module writes it, and `read_hello_answer(body)` reads it as the host does (`HelloAnswerError`: wire, problem, unreadable, trailing, bad-provider; the provider must be a short name of 1..=64 bytes of ASCII letters, digits, `-`, `_`, `.`, and no byte may follow the one message); every module, host and test fake uses these two, nobody writes the `hello_results` message by hand.

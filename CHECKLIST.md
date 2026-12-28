@@ -2,6 +2,8 @@
 
 Each crate keeps its own CHECKLIST.md; this file holds the cards that belong to the repo as a whole.
 
+- [ ] Card (28.12.2026): the next step of the rename wave (A1 ruling): the crates of this repo move to their new repos (`fs-core-connector` and `fs-core-contract` to `fs-connection-local`, `fs-core-install-plan` to `fs-module-packages` as `fs-packages-install-plan`); until the index holds `fs-os-contract` and `fs-os-unix-peer`, the build uses a local path patch (the neighbours are not pushed yet), and `.fs/ci-patch.toml` gets their pushed shas.
+
 
 - [ ] Card (28.12.2026): `hello_answer` takes the same checked provider name as `read_hello_answer`, so the writer can never write a name the reader refuses.
 - [ ] Card (27.12.2026): `fs-core-os` uses `PackageName` and `Version` from `fs-core-value`, which hold them only from the release 0.6.0 (the release line of fs-core-registry and fs-core-value: 0.4.0 Weekday, 0.5.0 Outcome, 0.6.0 the package values). Until that release is in the index the manifest asks `0.3.0` as the path-patch requirement of the local build; in the same step as the 0.6.0 release commit the requirement of `fs-core-os` becomes `0.6.0` and the lock is made from the index. The package kit (`kit`, `made_up_for_kit`) and the flag list wait in the same wave.

@@ -29,7 +29,7 @@ mod in_process;
 mod message;
 mod serve;
 
-#[cfg(fs_core_os_fake)]
+#[cfg(fs_os_fake)]
 pub use accept::accept_with_node;
 pub use accept::{AcceptRefused, accept};
 pub use check::{Accepted, Checker, ConnectionFacts, Signed};
