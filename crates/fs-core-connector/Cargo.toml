@@ -20,4 +20,4 @@ fs-core-contract = { version = "0.1.0", path = "../fs-core-contract" }
 fs-core-os = { version = "0.1.0", path = "../fs-core-os" }
 
 [dev-dependencies]
-fs-core-time = { version = "0.3.0", registry = "freesynergy" }
+fs-core-time = { version = "0.4.0", registry = "freesynergy" }
