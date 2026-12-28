@@ -30,9 +30,7 @@ pub fn hello_answer(level: u32, provider: &str) -> Vec<u8> {
         results.set_level(level);
         results.set_provider(provider);
     }
-    let mut bytes = Vec::new();
-    serialize::write_message(&mut bytes, &message).expect("a message writes into a vector");
-    encode_answer(Answer::Ok(&bytes))
+    encode_answer(Answer::Ok(&serialize::write_message_to_words(&message)))
 }
 
 /// Reads the answer of `hello`: the level and the provider name.
