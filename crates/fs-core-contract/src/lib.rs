@@ -14,6 +14,7 @@
 //!
 //! The wire carries names as text. Checked name types are the caller's job; a later head adds typed accessors.
 //!
+//! * [`hello_answer`], [`read_hello_answer`] - the answer of the word `hello`, written by a module and read by the host, one code for both
 //! * [`Word`], [`encode_call`], [`split_call`], [`encode_answer`], [`split_answer`] - the call framing of the eight words
 //!
 //! Hand-written: [`LEVEL`] (the protocol level `hello` answers), [`WORDS`] (the eight words as data) and
@@ -27,6 +28,7 @@
 
 pub mod canonical;
 mod door;
+mod hello;
 mod level;
 pub mod names;
 mod refused;
@@ -35,6 +37,7 @@ mod wire;
 mod words;
 
 pub use door::{ACTING_WORDS, Acting, ActorId, ConnectionId, PeerFacts, Stamp, StampParts};
+pub use hello::{HelloAnswerError, hello_answer, read_hello_answer};
 pub use level::LEVEL;
 pub use refused::{REFUSED_OLD_OPTIONS, RefusedOption};
 pub use window_state::WindowState;
