@@ -61,11 +61,14 @@ impl Audit for Quiet {
     fn dropped(&self, _: &ConnectionFacts, _: &FrameError) {}
 }
 
+/// What a serving thread gives back: the calls that reached the handler and how the loop ended.
+type Served = JoinHandle<(u32, Result<(), FrameError>)>;
+
 /// A transport: the client end, the facts the host measured, and the thread that serves (it ends when the client is dropped).
 struct Wire {
     client: Client<Link>,
     peer_pid: u32,
-    served: JoinHandle<(u32, Result<(), FrameError>)>,
+    served: Served,
 }
 
 fn serve_on(
@@ -101,11 +104,10 @@ fn pair() -> Wire {
 
 /// The socket path: a listener on a path, a connect, the host end accepted and served like any peer.
 fn socket() -> Wire {
-    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("rows-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join(format!(
-        "c-{}.sock",
+    // a relative path: a socket path is limited to about 100 bytes and the target folder of a runner is deeper than that
+    let path = std::path::PathBuf::from(format!(
+        "rows-{}-{}.sock",
+        std::process::id(),
         std::thread::current()
             .name()
             .unwrap_or("t")
