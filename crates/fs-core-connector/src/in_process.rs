@@ -54,6 +54,9 @@ impl HostEnd {
 /// Makes one connection with both ends in this process: the host end (accepted like any peer) and the client end to give to
 /// [`Client::connect`](crate::Client::connect). The caller runs the host end on its own thread.
 ///
+/// The client end must never leave the process: it is not handed to another process and no descriptor of it is passed on (no fd passing), because the
+/// host measured THIS process as the peer.
+///
 /// # Errors
 /// [`InProcessRefused`].
 pub fn in_process() -> Result<(HostEnd, Link), InProcessRefused> {
