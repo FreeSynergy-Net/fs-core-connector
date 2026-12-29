@@ -195,9 +195,9 @@ fn only_a_sixteen_byte_nonce_is_accepted_on_encode() {
 
 #[test]
 fn only_a_sixteen_byte_nonce_is_accepted_on_decode() {
-    // the nonce is followed by the two empty fields of word and program: rewrite its length prefix and body
+    // the nonce is followed by the three empty fields of word, package id and version: rewrite its length prefix and body
     let good = encode(&sample()).unwrap();
-    let at = good.len() - 8 - (4 + 16);
+    let at = good.len() - 12 - (4 + 16);
     for bad in [0usize, 15, 17] {
         let mut bytes = good[..at].to_vec();
         bytes.extend_from_slice(&u32::try_from(bad).unwrap().to_be_bytes());
@@ -207,7 +207,7 @@ fn only_a_sixteen_byte_nonce_is_accepted_on_decode() {
     let mut bytes = good[..at].to_vec();
     bytes.extend_from_slice(&16u32.to_be_bytes());
     bytes.extend_from_slice(&[7; 16]);
-    bytes.extend_from_slice(&[0; 8]);
+    bytes.extend_from_slice(&[0; 12]);
     assert_eq!(decode(&bytes).unwrap(), with_nonce(16));
 }
 

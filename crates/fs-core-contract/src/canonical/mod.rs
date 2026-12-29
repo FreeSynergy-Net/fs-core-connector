@@ -9,7 +9,7 @@
 //! size, text that is not valid UTF-8, a value its type refuses (a name, a reference, a boot id) and trailing bytes are all refused, never read leniently.
 //!
 //! The value is the [`Stamp`] of this crate: there is no second stamp type. An absent seat, delegate, home, command word or program is
-//! an empty field; the word and the program are the last two fields, after the nonce. One tick is one millisecond since boot. The signature (`protected`) is not part of the signed bytes, so
+//! an empty field; the word, the package id and the version of the program are the last three fields, after the nonce (the program is both package fields or none). One tick is one millisecond since boot. The signature (`protected`) is not part of the signed bytes, so
 //! a decoded stamp has it empty.
 //!
 //! Pattern: Value Object - the stamp is plain data with one canonical form; Memento - the bytes are the reference

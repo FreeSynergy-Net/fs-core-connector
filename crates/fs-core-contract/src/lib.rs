@@ -34,7 +34,9 @@ mod window_state;
 mod wire;
 mod words;
 
-pub use door::{ACTING_WORDS, Acting, ActorId, ConnectionId, PeerFacts, Stamp, StampParts};
+pub use door::{
+    ACTING_WORDS, Acting, ActorId, ConnectionId, PeerFacts, Stamp, StampParts, StampProgram,
+};
 pub use level::LEVEL;
 pub use refused::{REFUSED_OLD_OPTIONS, RefusedOption};
 pub use window_state::WindowState;

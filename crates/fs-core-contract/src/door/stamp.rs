@@ -6,7 +6,9 @@
 use crate::names::{HostName, ParticipantName};
 use crate::{Acting, ConnectionId, PeerFacts};
 use fs_core_time::{BootId, Ticks};
-use fs_core_value::{CommandWord, ProgramName, Reference};
+use fs_core_value::{CommandWord, Reference};
+
+use super::StampProgram;
 
 /// The parts of a [`Stamp`], as a decoder or the door has them.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -49,10 +51,9 @@ pub struct StampParts {
     /// The one command word this stamp was minted for, when it is minted for one: a stamp of a read word does not replay on a write
     /// command. The door sets it from the command it checked, never from a client value; the host refuses a command whose word differs.
     pub word: Option<CommandWord>,
-    /// The program that asked, when the door knows it: made by the door from its own measurement of the image against the installed
-    /// catalog, never a value the client sends. The version of the installed package joins it when this crate is on the core line
-    /// that has `Version`.
-    pub program: Option<ProgramName>,
+    /// The program that asked (the installed package id and its version), when the door knows it: made by the door from its own
+    /// measurement of the image against the installed catalog, never a value the client sends.
+    pub program: Option<StampProgram>,
     /// The signature bytes (Ed25519); opaque here.
     pub protected: Vec<u8>,
 }
@@ -186,7 +187,7 @@ impl Stamp {
 
     /// The program that asked, when the door knows it.
     #[must_use]
-    pub const fn program(&self) -> Option<&ProgramName> {
+    pub const fn program(&self) -> Option<&StampProgram> {
         self.parts.program.as_ref()
     }
 
