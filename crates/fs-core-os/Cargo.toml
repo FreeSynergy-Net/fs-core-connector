@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-core-connector"
 readme = "README.md"
-publish = ["freesynergy"]
+publish = false
 
 [dependencies]
 fs-core-contract = { version = "0.1.0", path = "../fs-core-contract" }
