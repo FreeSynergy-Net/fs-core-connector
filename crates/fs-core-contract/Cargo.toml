@@ -8,7 +8,7 @@ rust-version = "1.95"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-core-connector"
 readme = "README.md"
-publish = ["freesynergy"]
+publish = false
 include = ["src/**", "schema/**", "README.md", "CHANGELOG.md", "LICENSE-*"]
 
 [dependencies]
