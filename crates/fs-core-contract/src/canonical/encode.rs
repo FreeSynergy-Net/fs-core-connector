@@ -80,5 +80,14 @@ pub fn encode(stamp: &Stamp) -> Result<Vec<u8>, StampError> {
     if stamp.nonce().len() != NONCE_LEN {
         return Err(StampError::BadNonce);
     }
+    // appended after the nonce: an absent word or program is an empty field
+    field(
+        &mut out,
+        stamp.word().map_or("", CheckedName::as_str).as_bytes(),
+    )?;
+    field(
+        &mut out,
+        stamp.program().map_or("", CheckedName::as_str).as_bytes(),
+    )?;
     Ok(out)
 }

@@ -28,4 +28,6 @@ struct Stamp {
   principal    @15 :Text;             # who gave the order or is accountable; a person acting alone: the caller; delegated set: equal to it
   originActing @16 :Acting;           # the kind of the actor that started the chain: the own `acting` of a stamp that is not a run; a run copies it from its parent; never `run`
   originSeat   @17 :Text;             # the seat of that actor, empty = none; the own `seat` of a stamp that is not a run; a run copies it from its parent
+  word         @18 :Text;             # the one command word the stamp was minted for, empty = none (a read word never replays on a write command)
+  program      @19 :Text;             # the short name of the program that asked, empty = none; set by the door from its own measurement, never from the client
 }

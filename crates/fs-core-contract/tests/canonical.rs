@@ -6,7 +6,7 @@ use fs_core_contract::canonical::{DOMAIN_TAG, StampError, VERSION, decode, encod
 use fs_core_contract::names::{HostName, ParticipantName};
 use fs_core_contract::{Acting, ConnectionId, PeerFacts, Stamp, StampParts};
 use fs_core_time::{BootId, Ticks};
-use fs_core_value::{CheckedName, Reference};
+use fs_core_value::{CheckedName, CommandWord, ProgramName, Reference};
 
 fn ticks(millis: u64) -> Ticks {
     Ticks::since_boot(Duration::from_millis(millis))
@@ -34,6 +34,8 @@ fn parts() -> StampParts {
         expiry: ticks(301_000),
         rights_epoch: 12,
         nonce: (1..=16).collect(),
+        word: None,
+        program: None,
         protected: Vec::new(),
     }
 }
@@ -44,7 +46,8 @@ fn sample() -> Stamp {
 
 /// The bytes of `sample()`, field by field behind a four-byte length (see the module doc of `canonical`). The layout is the
 /// one of the first draft; only the home text differs (an absolute reference now, not a bare path).
-const GOLDEN: &str = "020000000a706572736f6e3a6b616c00000001010000000761692d736561740000000a706572736f6e3a6f72690000000a706572736f6e3a6f726900000001010000000761692d73656174000000076f626a656374730000001066696c653a2f2f2f686f6d652f6b616c00000010abababababababababababababababab00000004000003e8000000040000109200000008000000000000006300000006626f6f742d350000000800000000000003e80000000800000000000497c800000008000000000000000c000000100102030405060708090a0b0c0d0e0f10";
+// the bytes of `sample()`: the last 8 bytes are the two empty fields of word and program
+const GOLDEN: &str = "020000000a706572736f6e3a6b616c00000001010000000761692d736561740000000a706572736f6e3a6f72690000000a706572736f6e3a6f726900000001010000000761692d73656174000000076f626a656374730000001066696c653a2f2f2f686f6d652f6b616c00000010abababababababababababababababab00000004000003e8000000040000109200000008000000000000006300000006626f6f742d350000000800000000000003e80000000800000000000497c800000008000000000000000c000000100102030405060708090a0b0c0d0e0f100000000000000000";
 
 fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write;
@@ -101,10 +104,71 @@ fn the_bytes_are_deterministic_and_stable() {
 #[test]
 fn the_signature_is_not_part_of_the_bytes() {
     let signed = Stamp::from_parts(StampParts {
+        word: None,
+        program: None,
         protected: vec![9; 64],
         ..parts()
     });
     assert_eq!(encode(&signed).unwrap(), encode(&sample()).unwrap());
     let back = decode(&encode(&signed).unwrap()).unwrap();
     assert_eq!(back.protected(), &[] as &[u8]);
+}
+
+fn asked() -> Stamp {
+    Stamp::from_parts(StampParts {
+        word: Some(CommandWord::parse("member-add").unwrap()),
+        program: Some(ProgramName::parse("calendars").unwrap()),
+        ..parts()
+    })
+}
+
+#[test]
+fn the_word_and_the_program_round_trip_and_are_appended_after_the_nonce() {
+    let bytes = encode(&asked()).unwrap();
+    let back = decode(&bytes).unwrap();
+    assert_eq!(back, asked());
+    assert_eq!(back.word().map(CheckedName::as_str), Some("member-add"));
+    assert_eq!(back.program().map(CheckedName::as_str), Some("calendars"));
+    // the bytes before them are the bytes of the stamp without them: the fields are appended, nothing else moved
+    let plain = encode(&sample()).unwrap();
+    assert_eq!(&bytes[..plain.len() - 8], &plain[..plain.len() - 8]);
+    let tail = &bytes[plain.len() - 8..];
+    let mut expected = Vec::new();
+    for text in ["member-add", "calendars"] {
+        expected.extend_from_slice(&u32::try_from(text.len()).unwrap().to_be_bytes());
+        expected.extend_from_slice(text.as_bytes());
+    }
+    assert_eq!(tail, expected);
+}
+
+#[test]
+fn a_stamp_for_another_word_has_other_bytes() {
+    // the word is part of the signed bytes: a stamp minted for a read word cannot be read as the stamp of a write word
+    let read = Stamp::from_parts(StampParts {
+        word: Some(CommandWord::parse("list").unwrap()),
+        ..parts()
+    });
+    let write = Stamp::from_parts(StampParts {
+        word: Some(CommandWord::parse("member-add").unwrap()),
+        ..parts()
+    });
+    assert_ne!(encode(&read).unwrap(), encode(&write).unwrap());
+    assert_ne!(encode(&read).unwrap(), encode(&sample()).unwrap());
+}
+
+#[test]
+fn a_word_or_program_its_type_refuses_is_refused_on_reading() {
+    let plain = encode(&sample()).unwrap();
+    for (word, program) in [("Not A Word", ""), ("", "fs-calendars"), ("a.b", "x")] {
+        let mut bytes = plain[..plain.len() - 8].to_vec();
+        for text in [word, program] {
+            bytes.extend_from_slice(&u32::try_from(text.len()).unwrap().to_be_bytes());
+            bytes.extend_from_slice(text.as_bytes());
+        }
+        assert_eq!(
+            decode(&bytes),
+            Err(StampError::BadValue),
+            "{word:?} {program:?}"
+        );
+    }
 }
