@@ -18,6 +18,9 @@ fn a_stamp_keeps_every_field() {
         stamp.set_seat("ai-seat");
         stamp.set_delegated("person:ori");
         stamp.set_principal("person:ori");
+        stamp.set_word("member-add");
+        stamp.set_program_package("fs-calendars");
+        stamp.set_program_version("1.2.3");
         stamp.set_home("/home/kal");
         stamp.set_audience("fs-core-objects");
         stamp.reborrow().init_connection().set_lo(77);
@@ -45,6 +48,15 @@ fn a_stamp_keeps_every_field() {
         stamp.get_principal().unwrap().to_str().unwrap(),
         "person:ori"
     );
+    assert_eq!(stamp.get_word().unwrap().to_str().unwrap(), "member-add");
+    assert_eq!(
+        stamp.get_program_package().unwrap().to_str().unwrap(),
+        "fs-calendars"
+    );
+    assert_eq!(
+        stamp.get_program_version().unwrap().to_str().unwrap(),
+        "1.2.3"
+    );
     assert_eq!(stamp.get_home().unwrap().to_str().unwrap(), "/home/kal");
     assert_eq!(
         stamp.get_audience().unwrap().to_str().unwrap(),
@@ -68,6 +80,10 @@ fn an_empty_stamp_acts_as_a_person_for_nobody() {
     let stamp = reader.get_root::<stamp::Reader>().unwrap();
     assert_eq!(stamp.get_acting().unwrap(), Acting::Person);
     assert!(stamp.get_delegated().unwrap().is_empty());
+    // no word and no program: empty texts
+    assert!(stamp.get_word().unwrap().is_empty());
+    assert!(stamp.get_program_package().unwrap().is_empty());
+    assert!(stamp.get_program_version().unwrap().is_empty());
 }
 
 #[test]
