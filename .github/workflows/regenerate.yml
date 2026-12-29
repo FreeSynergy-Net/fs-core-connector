@@ -1,0 +1,40 @@
+# Generates the Cap'n Proto Rust files of the contract crate in CI and hands them over as an artifact (no local `cargo run` is allowed).
+# It writes nothing to a branch: take the artifact (`gh run download`), copy the files into `crates/fs-core-contract/src` and
+# commit them; the check of the regular CI (`regenerate --check`) then proves they are what the schemas generate.
+name: regenerate
+on:
+  push:
+    branches: ['unreviewed/*-regenerate']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@6e709175db7205e1676cb9ad3c5c08f26e57931a
+        with:
+          toolchain: pinned
+          cache-key: regenerate
+      - name: generate (the neighbours not in the index yet come from .fs/ci-patch.toml while it exists)
+        run: |
+          if [ -f .fs/ci-patch.toml ]; then
+            cargo run -q -p fs-core-contract-regenerate --config .fs/ci-patch.toml -- crates/fs-core-contract/capnp-gen.toml
+          else
+            cargo run -q -p fs-core-contract-regenerate -- crates/fs-core-contract/capnp-gen.toml
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated-capnp
+          path: crates/fs-core-contract/src/*_capnp.rs
+          if-no-files-found: error
